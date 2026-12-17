@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion and bond counts</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:38px 5%;max-width:1220px;background:#f5f6f2;color:#142e45;font:16px/1.5 system-ui,sans-serif}
+h1{font:clamp(30px,4vw,48px)/1.15 Georgia,serif;margin:.35em 0} small,label{font-weight:600}small{color:#00695e;letter-spacing:.1em;text-transform:uppercase}
+section,header,footer,.key{display:flex;gap:18px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bccfce;padding-bottom:18px}
+select,button{font:inherit;border:1px solid #bacacb;border-radius:6px;padding:7px 10px;background:white;color:inherit;cursor:pointer}
+select{display:block;margin-top:4px}section{margin:22px 0}button:disabled{opacity:.5}b{font-variant-numeric:tabular-nums}
+.summary{flex:1;text-align:right;min-width:220px}main{background:white;display:grid;grid-template-columns:1fr 2fr;border-radius:12px;padding:22px;gap:16px}
+article{min-width:0}canvas{display:block;width:100%;height:310px;touch-action:pan-y}h2{font-size:17px;margin:0 0 9px}
+.key{font-size:14px}.key b:before{display:inline-block;width:21px;content:"";margin:0 6px 4px 0;border-top:3px solid}
+.real{color:#15354d}.call{color:#b24b1d}.prob{color:#007971}.key .call:before{border-top-style:dashed}
+input{accent-color:#007971;min-width:110px;flex:1}footer{margin:16px 0}output{display:flex;flex-wrap:wrap;gap:18px;min-height:40px;font-variant-numeric:tabular-nums}p{font-size:14px;color:#466273}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:15px}canvas{height:238px}.summary{text-align:left}body{padding-top:20px}section{gap:10px}}
+</style></head>
+<body><header><div><small>{{KIND}}</small><h1>Motion and bond counts</h1></div><div class="key"><b class="real">True count</b><b class="call">HMM estimate</b><b class="prob">Confidence</b></div></header>
+<section><label>Movie<select id="movie"></select></label><label>Particle<select id="track"></select></label>
+<label>Timeline<select id="zoom"><option value="0">Whole track</option><option value="120">120 seconds</option><option value="30">30 seconds</option></select></label>
+<div class="summary" id="summary"></div></section>
+<main><article><h2>Path in the membrane</h2><canvas id="path" aria-label="XY trace of the particle in micrometers"></canvas></article>
+<article><h2>Bond count and model confidence</h2><canvas id="counts" aria-label="True and estimated counts and model probability over time"></canvas></article></main>
+<footer><button id="prev" aria-label="Previous observation">←</button><input type="range" aria-label="Observation" id="pos" min="0" value="0"><button id="next" aria-label="Next observation">→</button></footer>
+<output id="readout"></output>
+<p>Drag the slider or select a point on the timeline to follow the same moment in both plots. Gaps mark missing frames. One frame is one second. Confidence is the probability the model assigned to its chosen count. The summary covers the entire selected track.</p>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+const el=id=>document.getElementById(id),data=JSON.parse(el("data").textContent), movie=el("movie"),track=el("track"),pos=el("pos"),zoom=el("zoom");
+const ink="#15354d",teal="#007971",orange="#b24b1d",quiet="#496478";
+let current,start,end;
+function choices(select,items){select.replaceChildren(...items.map(id=>new Option(id,id)));select.value=items[0]}
+function selectMovie(){const t=data[movie.value],ids=Object.keys(t).sort((a,b)=>t[b][0].length-t[a][0].length);choices(track,ids);if(t[157])track.value=157;selectTrack()}
+function selectTrack(){
+ current=data[movie.value][track.value];const [f,k,g]=current,n=f.length;
+ pos.max=n-1;pos.value=Math.floor(n/2);
+ const pct=gap=>(100*k.filter((v,i)=>Math.abs(v-g[i])<=gap).length/n).toFixed(1)+"%";
+ el("summary").innerHTML="<b>"+pct(0)+" exact · "+pct(1)+" within one</b><br>"+n.toLocaleString()+" observations";render()}
+function canvas(id){
+ const c=el(id),w=c.clientWidth,h=c.clientHeight,d=window.devicePixelRatio||1;c.width=Math.round(w*d);c.height=Math.round(h*d);
+ const ctx=c.getContext("2d");ctx.scale(d,d);ctx.font="12px system-ui";ctx.textAlign="center";
+ function line(x,y,a,b,col,lw=1,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
+ function txt(x,y,s,col=quiet){ctx.fillStyle=col;ctx.fillText(s,x,y)}
+ function dot(x,y,col,r=4){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ return {w,h,line,dot,txt}}
+function render(){
+ const [f,k,g,p,x,y]=current,j=+pos.value;
+ el("prev").disabled=j===0;el("next").disabled=j===f.length-1;
+ el("readout").innerHTML="<b>Frame "+f[j]+"</b><b>True "+k[j]+"</b><b class='call'>Estimate "+g[j]+"</b><b class='prob'>Confidence "+(100*p[j]).toFixed(1)+"%</b><span>"+x[j].toFixed(2)+", "+y[j].toFixed(2)+" µm</span>";
+ let a=canvas("path"),m=Math.min(a.w,a.h-22),span=Math.max(.01,Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y)),scale=(m-30)/span;
+ const mid=v=>(Math.max(...v)+Math.min(...v))/2,mx=mid(x),my=mid(y),X=i=>a.w/2+(x[i]-mx)*scale,Y=i=>a.h/2-10-(y[i]-my)*scale;
+ for(let i=1;i<f.length;i++)if(f[i]-f[i-1]===1)a.line(X(i-1),Y(i-1),X(i),Y(i),i<=j?teal:"#b8cacd",1.4);
+ a.dot(X(0),Y(0),ink);a.dot(X(j),Y(j),"white",7);a.dot(X(j),Y(j),orange,5);
+ let bar=10**Math.floor(Math.log10(span/2));if(span/bar>6)bar*=2;
+ a.line(10,a.h-9,10+bar*scale,a.h-9,ink,2);a.txt(41+bar*scale,a.h-5,bar+" µm");
+ const {w,h,line,dot,txt}=canvas("counts"),limit=Math.max(6,...k,...g),win=+zoom.value||f.at(-1)-f[0]||1;
+ start=Math.max(f[0],Math.min(f[j]-win/2,f.at(-1)-win));end=Math.max(start+1,Math.min(f.at(-1),start+win));
+ const time=v=>40+(w-64)*(v-start)/(end-start),bond=v=>h*.61-(v-1)*(h*.61-12)/(limit-1),conf=v=>h*.85-v*.15*h;
+ for(let n=1;n<=limit;n+=limit>9?2:1){line(40,bond(n),w-24,bond(n),"#e0e9e9");txt(18,bond(n)+4,n)}
+ for(let n of [0,1]){line(40,conf(n),w-24,conf(n),"#dbe9e9");txt(18,conf(n)+4,n*100+"%")}
+ for(let i=0;i<=4;i++){const v=start+Math.round(i*(end-start)/4);if(i===0||end-start>=4||i===4)txt(time(v),h-12,v+" s")}
+ for(let i=0;i<f.length;i++){if(f[i]<start||f[i]>end)continue;let t=time(f[i]),left=(i>0&&f[i-1]>=start&&f[i-1]===f[i]-1);
+   for(const [arr,col,dash] of [[k,ink,[]],[g,orange,[4,2]]]){
+    let y1=bond(arr[i])+(arr===g?1.5:0);
+    if(left){const t0=time(f[i-1]),u=(t+t0)/2,y0=bond(arr[i-1])+(arr===g?1.5:0);
+      line(t0,y0,u,y0,col,2,dash);line(u,y0,u,y1,col,2,dash);line(u,y1,t,y1,col,2,dash)}
+    else dot(t,y1,col,1.4)}
+   if(left)line(time(f[i-1]),conf(p[i-1]),t,conf(p[i]),teal,1.5);else dot(t,conf(p[i]),teal,1)}
+ const t=time(f[j]);line(t,6,t,h*.86,quiet,1,[3,3]);dot(t,bond(k[j]),ink,5);dot(t,bond(g[j])+1.5,orange,3);dot(t,conf(p[j]),teal)}
+el("counts").onpointerdown=e=>{const box=e.currentTarget.getBoundingClientRect(),v=start+(e.clientX-box.left-40)/(box.width-64)*(end-start),f=current[0];pos.value=f.reduce((a,b,i)=>Math.abs(b-v)<Math.abs(f[a]-v)?i:a,0);render()};
+choices(movie,Object.keys(data));movie.onchange=selectMovie;track.onchange=selectTrack;pos.oninput=zoom.onchange=render;
+el("prev").onclick=()=>{pos.stepDown();render()};el("next").onclick=()=>{pos.stepUp();render()};window.addEventListener("resize",render);selectMovie();
+</script></body></html>
