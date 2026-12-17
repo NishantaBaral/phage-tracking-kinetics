@@ -8,6 +8,19 @@ Can you tell how many bonds hold a particle to a membrane just by watching it mo
 
 **Release status · 17 December 2026**  The overnight baseline covers all 150 movies and 56,212,606 positions. The report and condition table describe that run. We are reviewing site assignments for the 75 test movies. No hidden score is available.
 
+## Main code and results
+
+[run_pipeline.py](run_pipeline.py) runs the workflow. To follow the model, start with `fit_unlabeled` and `posterior` in [phase1_hmm.py](src/phase1_hmm.py). The first fits the movie from positions alone. The second estimates the probability of each bond count at every observation.
+
+| Question | Main code | Results |
+|---|---|---|
+| How accurately can we count bonds? | [Hidden Markov model](src/phase1_hmm.py) | [Count accuracy](results/count_accuracy.csv) · [Method comparison](results/hmm.csv) |
+| Does a movie have six or 18 sites? | [Site selection](src/phase2_multivalency.py) | [Known movies](results/site_validation.csv) · [Simulations](results/site_simulations.csv) |
+| How accurate are the four parameters? | [Estimation](src/phase2_submission.py) · [Calibration check](src/rate_checks.py) | [Parameter errors](results/kinetic_validation.csv) |
+| How do the estimates vary by condition? | [Summary calculations](src/analysis.py) | [Condition table](results/conditions.csv) |
+
+The [results notebook](notebooks/results.ipynb) walks through the tables. For full movie predictions, see the [six-site main-set fits](src/phase1_run.py), [18-site and test fits](src/phase2_run_all.py) and [archive checks](src/quality.py).
+
 ## Findings
 
 Across three labeled movies, the hidden Markov model (HMM) gave **56.1% exact counts** and **96.9% within one bond**. The mean absolute error was 0.471 bonds. These are position-weighted results for 1,109,999 observations from 1,412 tracks. All three movies have six sites and a one-second frame interval. They informed development, and the hidden challenge score is unknown.
@@ -89,6 +102,7 @@ The tests use generated fixtures. The illustrated report uses the included aggre
 | [tests](tests) | Small numerical, policy, restart and archive checks |
 | [results](results) | Aggregate results and validation summaries |
 | [figures](figures) | Standalone figures and the simulated track explorer |
-| [reports](reports) | Illustrated research report |
+| [reports](reports) | Research report and illustrated PDF |
+| [notebooks](notebooks) | Executed walkthrough of the aggregate results |
 
 The repository excludes raw challenge data, individual submission files, local caches, model weights and private run logs. AI coding assistance was used for software development, analysis and documentation. The selected predictor is the statistical HMM.
