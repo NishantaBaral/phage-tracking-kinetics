@@ -2,7 +2,7 @@
 
 Can you tell how many bonds hold a particle to a membrane just by watching it move? This project estimates a bond count at every observed position and four kinetic parameters per movie for a phage tracking challenge.
 
-[Research report](reports/tracking.pdf) · [Interactive demo](figures/demo.html) · [Results notebook](notebooks/results.ipynb) · [Reproduction guide](REPRODUCE.md)
+[Full research report](reports/methods.md) · [Illustrated PDF](reports/tracking.pdf) · [Interactive demo](figures/demo.html) · [Results notebook](notebooks/results.ipynb) · [Reproduction guide](REPRODUCE.md)
 
 ![A simulated particle path, hidden states and the estimated bond timeline](figures/overview.png)
 
