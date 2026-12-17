@@ -58,7 +58,7 @@ def begin(n,label,heading,intro):
     text(40,110,intro,10.9)
     rule(745)
     text(40,757,"SINGLE-PARTICLE TRACKING     /     HACKATHON REPORT",8,SLATE,True)
-    text(572,757,f"{n:02d}    /    05",8,TEAL,True,"right")
+    text(572,757,f"{n:02d}    /    06",8,TEAL,True,"right")
 
 
 def crop(name,top,bottom):
@@ -255,11 +255,48 @@ def sites(pdf):
     finish(pdf)
 
 
+def rates(pdf):
+    begin(5,"KINETICS","How close were the estimates?",
+          "We withheld each known movie’s answers in turn and recalibrated on the other two.\n"
+          "We tested the pooled split used for 137 movies. Three separate examples have labels.")
+    title(174,"Errors on the three examples")
+    scores=read("kinetic_validation").set_index("parameter")
+    text(40,211,"Parameter",9,SLATE,True)
+    for x,label in [(259,"Log error"),(395,"Mean % error"),(570,"Signed % range")]:
+        text(x,211,label,9,SLATE,True,"right")
+    rule(230)
+    labels=[("D_anchor","Diffusion"),("kon","Formation"),("koff","Release"),("kdig","Digestion")]
+    for i,(key,label) in enumerate(labels):
+        y=241+32*i
+        row=scores.loc[key]
+        text(40,y,label,10.5,INK,True)
+        text(259,y,f"{row.mean_abs_log10_err:.4f}",10.5,INK,False,"right")
+        text(395,y,f"{row.mean_abs_relative_err:.1%}"+(" *" if row.positive_truths < row.movies else ""),
+             10.5,TEAL,True,"right")
+        interval=f"{row.min_relative_err:+.1%} to {row.max_relative_err:+.1%}".replace("-","−")
+        text(570,y,interval,10.5,INK,False,"right")
+        rule(y+21)
+    note(372,"Both means use absolute errors. The organizer’s log score uses base 10 and includes all three movies.\n"
+             "* Percentages for digestion use only the two positive cases. The true zero is shown below.")
+    title(431,"Why a small total error can hide a large rate error")
+    text(40,459,"Release and digestion each remove one bond. Total loss had 5.6% mean absolute\n"
+                "percentage error. In one movie the total was only 1.4% low, yet the release rate\n"
+                "was 55.7% low. We assigned 0.00207 per second to digestion when it was zero.")
+    title(541,"The formation adjustment overshot")
+    text(40,570,"We used changes in particle arrivals to estimate the formation rate at the start.\n"
+                "On these examples, the adjustment raised mean absolute percentage error from\n"
+                "4.6% to 18.6%. The largest overestimate was 39.0% in the zero-digestion movie.")
+    title(648,"What this check covers")
+    note(677,"We reused the six-site motion fits. These movies helped shape the method, so this is a diagnostic.\n"
+             "We cannot verify the individual splits for 13 other movies or score the hidden challenge data.")
+    finish(pdf)
+
+
 def delivery(pdf):
     d=read("conditions").set_index("group")
     t=d.loc["Test"]
     a=d.drop(index="Test")
-    begin(5,"RESULTS","What the estimates support",
+    begin(6,"RESULTS","What the estimates support",
           "We estimated formation, release, digestion and single-anchor diffusion for each\n"
           "movie. The hardest distinction is whether a lost bond was released or digested.")
     title(170,"Mean confidence by experimental condition")
@@ -294,7 +331,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     (ROOT/"reports").mkdir(exist_ok=True)
     with PdfPages(ROOT/"reports"/"tracking.pdf",metadata={"Title":"Counting bonds from motion"}) as pdf:
-        for render in (first,model,errors,sites,delivery):
+        for render in (first,model,errors,sites,rates,delivery):
             render(pdf)
 
 

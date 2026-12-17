@@ -10,6 +10,7 @@ import run_pipeline as pipeline
 import numpy as np
 import pandas as pd
 from quality import check_counts, pack, verify
+from rate_checks import predict, score
 from phase1_hmm import Tracks, Params, posterior
 from phase2_multivalency import validation_movies
 from phase2_sites_check import CASES
@@ -58,6 +59,29 @@ class Policies(unittest.TestCase):
         ids = validation_movies(cat)
         self.assertEqual(len(ids),36)
         self.assertEqual((cat.loc[ids,"max_multivalency"]==18).sum(),10)
+
+
+class KineticChecks(unittest.TestCase):
+    def test_training_only_scale_and_conserved_loss(self):
+        fits = pd.DataFrame({"kon": [.1, .2, .3], "D1 vs D_anchor": [.8, 1.2, .5],
+                             "koff + kdig": [.06, .04, .02]}, index=["a", "b", "c"])
+        train = pd.DataFrame({"D_anchor": [1., 1.]}, index=["a", "b"])
+        estimate = predict(fits, train, .25, 1., .5)
+        self.assertAlmostEqual(estimate["kon"], .6)
+        self.assertAlmostEqual(estimate["D_anchor"], .5)
+        self.assertAlmostEqual(estimate["kdig"], .005)
+        self.assertAlmostEqual(estimate["koff"] + estimate["kdig"], .02)
+
+    def test_true_zero_included_only_in_log_score_and_absolute_error(self):
+        truth = pd.DataFrame(dict(kon=.1, koff=.1, kdig=[0., .01], D_anchor=.5))
+        pred = truth.assign(kdig=[.0009, .01])
+        row = score(pred, truth).set_index("parameter").loc["kdig"]
+        self.assertEqual(row.positive_truths, 1)
+        self.assertAlmostEqual(row.mean_abs_log10_err, .5)
+        self.assertAlmostEqual(row.mean_abs_relative_err, 0.)
+        self.assertAlmostEqual(row.mean_abs_error_at_zero, .0009)
+        with self.assertRaises(ValueError):
+            score(pred.iloc[::-1], truth)
 
 
 class Files(unittest.TestCase):

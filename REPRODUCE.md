@@ -31,7 +31,14 @@ For the baseline results currently shown in the report, use `--policy overnight 
 python run_pipeline.py verify --data public --work work/reviewed
 python run_pipeline.py package --data public --work work/reviewed
 python run_pipeline.py summarize --data public --work work/reviewed
+python run_pipeline.py rates --data public --work work/reviewed
 python run_pipeline.py explore --data public --work work/reviewed
+```
+
+The optional `rates` check reuses saved six-site fits and depletion profiles from `predict`. It holds each known kinetic movie out of the calibration in turn. It saves individual predictions in `analysis/kinetic_predictions.csv` and an aggregate table in `analysis/kinetic_validation.csv` under the work directory. The organizer’s scorer can check the four log errors directly.
+
+```sh
+python public/score.py params public/examples_kinetics/kinetics.csv work/reviewed/analysis/kinetic_predictions.csv
 ```
 
 The archive has a `submission/` root with `params_data.csv`, `params_test.csv` and 150 movie CSVs in `bonds/`. Only these 152 files are selected. A SHA-256 checksum is saved alongside the ZIP. No upload takes place.

@@ -100,7 +100,7 @@ def predict(cat, work, policy):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=["check","evaluate","predict","verify","package","explore","summarize"])
+    ap.add_argument("command", choices=["check","evaluate","predict","verify","package","explore","summarize","rates"])
     ap.add_argument("--data", type=Path, default=ROOT/"public", help="Extracted challenge public directory")
     ap.add_argument("--work", type=Path, default=ROOT/"work")
     ap.add_argument("--policy", choices=["reviewed","overnight"], default="reviewed")
@@ -122,8 +122,9 @@ def main():
     if args.command == "check":
         return
     work.mkdir(exist_ok=True, parents=True)
-    if args.command in ("explore","summarize"):
-        stage("explorer" if args.command == "explore" else "analysis")
+    diagnostics = {"explore": "explorer", "summarize": "analysis", "rates": "rate_checks"}
+    if args.command in diagnostics:
+        stage(diagnostics[args.command])
         return
     if args.command == "predict":
         stamp = work/"policy.txt"

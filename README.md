@@ -57,6 +57,8 @@ The initial overnight policy required perfect validation, so all test movies rec
 | `kdig` | Digestion rate per bond, s⁻¹ | Same split, with large uncertainty when depletion is weak |
 | `D_anchor` | Single-anchor diffusion, µm²/s | Calibrated against three separate known-rate movies |
 
+We held out each known kinetic movie from calibration in turn. The mean absolute percentage errors were 1.2% for diffusion, 18.6% for adjusted formation and 47.5% for release. Digestion averaged 22.6% error on two positive examples. The third had zero digestion and an estimate of 0.00207 s⁻¹. These three examples also informed model development. See the [four parameter scores](results/kinetic_validation.csv) and [evaluation details](reports/methods.md#5-estimating-the-four-movie-parameters).
+
 Motion mainly reveals the **sum** of the loss rates. Of the 20 movies with profiles, 13 provide enough information to use an individual split. The other 137 of 150 movies use a pooled digestion share of about 55%. This assumption is particularly uncertain if the true digestion rate is zero. The analysis separates profile evidence from the full physically feasible split at fixed total loss. Neither provides complete confidence intervals on all four parameters.
 
 [Condition summaries](results/conditions.csv) include the main set and an aggregate test row. Mean confidence is a model probability. Scoring the 150 submissions requires the organizers’ hidden answers.
