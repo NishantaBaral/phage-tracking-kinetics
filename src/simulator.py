@@ -10,6 +10,7 @@ around the anchors.
 from dataclasses import dataclass
 import numpy as np
 import pandas as pd
+from hmm import diffusivity
 
 MIN_OBSERVATIONS = 5  # shortest track in the labeled movies
 
@@ -29,10 +30,6 @@ class Movie:
     rate_spread: float = 0.2  # particle-to-particle spread of each rate (log-normal sd)
     D_spread: float = 0.135   # the same for diffusivity, measured in the labeled movies
     field: float = 100.0
-
-
-def diffusivity(k, D1, alpha):
-    return D1 / (1 + alpha * (np.asarray(k) - 1))
 
 
 def bond_path(start, end, kon, kloss, N, rng):

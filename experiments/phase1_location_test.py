@@ -8,7 +8,8 @@ The spread between places is estimated only from pairs of different particles.
 Null: shift each particle's leftovers along its own path, which breaks the link to place.
 Control: the same test after planting a known 10% pattern in the real steps.
 """
-from phase1_hmm import PROJECT, load_examples
+from paths import PROJECT
+from phase0_kl_mixture import load_examples
 import numpy as np
 import pandas as pd
 

@@ -1,6 +1,6 @@
 """Can the falling LPS level be read from positions, and does it reveal kdig? Real movies only.
 
-    python phase1_depletion.py
+    python depletion.py
 
 Digestion uses up LPS, so c(t) = 1 - used * A(t) / A(end), where A(t) is the number of
 bond-seconds so far, over all particles. Gains happen at kon * c(t) * (N - k). 'used' is
@@ -8,9 +8,10 @@ the fraction of LPS gone by the end. It is fitted with D1, kon and kloss by exac
 likelihood, which is what EM or an ELBO with exact inference would also reach.
 If particles digest from a common stock of S molecules, used = kdig * A(end) / S.
 """
-import phase1_hmm as hmm
-from phase1_blocks import BlockTracks
-from phase1_hmm import PROJECT, PUBLIC, Params, diffusivity, fit_labeled, load_examples, log_likelihood, posterior
+from blocks import BlockTracks
+from paths import PROJECT, PUBLIC
+from hmm import Params, diffusivity, fit_labeled, log_likelihood, posterior
+from observations import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, fields, replace
 import numpy as np
@@ -26,25 +27,18 @@ class Depleting(Params):
     used: float = 0.0
     shape: tuple = (0.0,) * BINS  # A(t) / A(end) at the middle of each time bin
 
-
-def step_tables(p, tracks):
-    k = np.arange(p.N + 1)
-    gaps = np.arange(tracks.gap.max() + 1)
-    P = np.empty((len(gaps), BINS, p.N + 1, p.N + 1))
-    for b, a in enumerate(p.shape):
-        G = np.diag(p.kon * (1 - p.used * a) * (p.N - k[:-1]), 1) + np.diag(p.kloss * k[1:], -1)
-        G[0] = 0
-        G -= np.diag(G.sum(axis=1))
-        P[:, b] = [expm(G * g * tracks.dt) for g in gaps]
-    D = diffusivity(k[1:], p.D1, p.alpha)
-    var = (D[:, None] + D)[None] * gaps[:, None, None] * tracks.dt + 2 * p.noise ** 2
-    return P[:, :, 1:, 1:], P[1, -1, 1:, 0], var
-
-
-def step_weights(rows, tracks, P, var):
-    v = var[1:tracks.sum_r2.shape[1]].reshape(tracks.sum_r2.shape[1] - 1, -1)
-    log_density = -(tracks.sum_r2[rows, 1:] @ (0.5 / v)) - tracks.n_steps[rows, 1:] @ np.log(2 * np.pi * v)
-    return P[tracks.gap[rows], tracks.bin[rows]] * np.exp(log_density).reshape(len(rows), *var.shape[1:])
+    def time_tables(self, tracks):
+        k = np.arange(self.N + 1)
+        gaps = np.arange(tracks.gap.max() + 1)
+        P = np.empty((len(gaps), BINS, self.N + 1, self.N + 1))
+        for b, a in enumerate(self.shape):
+            G = np.diag(self.kon * (1 - self.used * a) * (self.N - k[:-1]), 1) + np.diag(self.kloss * k[1:], -1)
+            G[0] = 0
+            G -= np.diag(G.sum(axis=1))
+            P[:, b] = [expm(G * g * tracks.dt) for g in gaps]
+        D = diffusivity(k[1:], self.D1, self.alpha)
+        var = (D[:, None] + D)[None] * gaps[:, None, None] * tracks.dt + 2 * self.noise ** 2
+        return P[:, :, 1:, 1:], P[1, -1, 1:, 0], var
 
 
 def bond_seconds(count, frame, info):
@@ -83,7 +77,6 @@ def job(args):
     count = tracks.expand(posterior(p, tracks)[0]) @ np.arange(1, 7)  # ordinary HMM, constant LPS
     A = bond_seconds(count, frame, info)
     tracks.bin = np.minimum(frame.frame.to_numpy()[tracks.anchor] * BINS // int(info.n_frames), BINS - 1)
-    hmm.step_tables, hmm.step_weights = step_tables, step_weights
     p = Depleting(**{f.name: getattr(p, f.name) for f in fields(Params)}, shape=tuple((np.cumsum(A) - A / 2) / A.sum()))
 
     def at(q):

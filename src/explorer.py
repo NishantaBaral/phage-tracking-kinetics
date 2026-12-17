@@ -4,9 +4,10 @@ import argparse
 import json
 import numpy as np
 
-from phase1_hmm import (PROJECT, PUBLIC, Params, Tracks, fit_labeled, fit_unlabeled,
-                         load_examples, posterior)
-from phase1_simulator import Movie, simulate_movie
+from paths import PROJECT
+from hmm import Params, Tracks, fit_labeled, fit_unlabeled, posterior
+from observations import load_examples
+from simulator import Movie, simulate_movie
 
 
 def encode(frame, gamma):
@@ -38,14 +39,9 @@ def real():
     result = {}
     for movie, frame in movies.items():
         train = {m:f for m,f in movies.items() if m != movie}
-        cache = PROJECT / ".bayes-cache" / f"{movie}_from_{'_'.join(train)}.npz"
-        if cache.exists():
-            with np.load(cache) as z:
-                gamma = z["gamma"]
-        else:
-            info = manifest.loc[movie]
-            tracks = Tracks(frame, info.dt_s, info.n_frames)
-            gamma = posterior(fit_unlabeled(fit_labeled(train, manifest), tracks), tracks)[0]
+        info = manifest.loc[movie]
+        tracks = Tracks(frame, info.dt_s, info.n_frames)
+        gamma = posterior(fit_unlabeled(fit_labeled(train, manifest), tracks), tracks)[0]
         if gamma.shape != (len(frame),6) or not np.allclose(gamma.sum(1), 1):
             raise ValueError(f"Invalid posterior for {movie}")
         result[movie] = encode(frame,gamma)

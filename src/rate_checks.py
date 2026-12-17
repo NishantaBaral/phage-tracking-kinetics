@@ -7,8 +7,8 @@ The examples already informed model development, so this is a diagnostic.
 import numpy as np
 import pandas as pd
 
-import phase1_profile_ranges as profiles
-from phase2_submission import kon_rule, landing_trend
+import profile_ranges as profiles
+from submission import kon_rule, landing_trend
 from quality import load_table, require
 
 # Additive constants in the organizer's parameter scorer.
@@ -26,12 +26,7 @@ def correction(work, ranges):
 
 
 def share_calibrator(work, examples):
-    errors = pd.read_csv(work/"phase1_depletion.csv").dropna(subset=["used_labels"])
-    profiles.SYSTEMATIC = np.sqrt(((errors.used - errors.used_labels)**2).mean())
-    table = pd.read_csv(work/"phase1_profile.csv")
-    level = {"C08": 6., "C15": .167}
-    curves = {m: profiles.Profile(t, level.get(t.condition.iloc[0], 1.))
-              for m, t in table.groupby("movie")}
+    curves = profiles.read_profiles(work)
     # Cache each non-kinetic movie's stock constraint. A constant offset in
     # log likelihood cancels during profiling. No held-out movie enters here.
     others = {m: p for m, p in curves.items() if m not in examples}

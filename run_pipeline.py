@@ -13,9 +13,9 @@ for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[key] = "1"
 
 from quality import catalog, check_inputs, load_table, pack, require, verify
-from phase2_files import save_csv
-from phase2_multivalency import validation_movies
-from phase2_sites_check import CASES
+from checkpoint import save_csv
+from site_selection import validation_movies
+from site_checks import CASES
 import numpy as np
 import pandas as pd
 
@@ -71,10 +71,10 @@ def check_test(work, ids):
 def predict(cat, work, policy):
     # Rebuild the original six-site fits and the auxiliary, independently labeled rate fits.
     for script, args in [
-        ("phase1_hmm", []), ("phase1_checks", ["kinetics"]), ("phase1_condition", ["C10"]),
-        ("phase1_run", []), ("phase1_depletion", []), ("phase1_profile", []),
-        ("phase1_profile_ranges", []), ("phase2_submission", ["landings"]),
-        ("phase2_sites_check", []), ("phase2_multivalency", ["data"]),
+        ("evaluate", []), ("fit_kinetics", []),
+        ("fit_main", []), ("depletion", []), ("profiles", []),
+        ("profile_ranges", []), ("submission", ["landings"]),
+        ("site_checks", []), ("site_selection", ["data"]),
     ]:
         stage(script, *args)
     ids = validation_movies(cat)
@@ -83,19 +83,19 @@ def predict(cat, work, policy):
     use = allow_classification(sim, scores, cat.loc[ids, "max_multivalency"], policy)
     test = cat.index[cat.split.eq("test")]
     if use:
-        stage("phase2_multivalency","test")
+        stage("site_selection","test")
         sites = check_test(work, test)
     else:
         print("Validation triggered the six-site test fallback.", flush=True)
         sites = pd.Series(6, index=test)
-    stage("phase2_run_all","data18")
-    stage("phase2_run_all","test", *([] if use else ["--six-sites"]))
+    stage("fit_movies","data18")
+    stage("fit_movies","test", *([] if use else ["--six-sites"]))
     fits = load_table(work / "phase2_test_fits.csv")
     require(set(fits.index) == set(test) and fits.sites.reindex(test).eq(sites).all(), "Unexpected test fits")
     for name in ("phase1_main_fits","phase2_data18_fits","phase2_test_fits"):
         table = load_table(work / (name + ".csv"))
         require(table.converged.eq(True).all(), f"Review unconverged fits in {name}")
-    stage("phase2_submission","build")
+    stage("submission","build")
 
 
 def main():
@@ -134,7 +134,7 @@ def main():
         stamp.write_text(run_key)
     save_csv(cat.reset_index(), work/"movie_catalog.csv")
     if args.command == "evaluate":
-        stage("phase1_hmm")
+        stage("evaluate")
     else:
         predict(cat,work,args.policy)
         pack(data, work, args.archive or work/"submission.zip")

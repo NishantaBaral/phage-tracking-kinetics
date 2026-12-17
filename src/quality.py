@@ -1,5 +1,4 @@
 """Check submission identifiers, dimensions, values and every track/frame pair."""
-from pathlib import Path
 import hashlib
 import zipfile
 import numpy as np

@@ -7,9 +7,11 @@ C05: add camera error to the labeled movies, matching levels measured in the rea
 'Path-averaged' sums over all the ways the count could change between two frames, instead of
 using the average of the two end diffusivities.
 """
-import phase1_hmm as hmm
-from phase1_condition import camera_error
-from phase1_hmm import PROJECT, NOISE_UM, Tracks, diffusivity, fit_labeled, fit_unlabeled, load_examples, posterior
+import hmm
+from observations import camera_error
+from paths import PROJECT
+from hmm import NOISE_UM, Tracks, diffusivity, fit_labeled, fit_unlabeled, posterior
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import lru_cache
@@ -71,10 +73,7 @@ def averaged_weights(rows, tracks, W, var):
     return out.reshape(-1, N, N)
 
 
-def thin(frame, keep=5):
-    f = frame[frame.frame % keep == 0]
-    f = f.assign(frame=f.frame // keep)
-    return f[f.groupby('track_id').frame.transform('size') >= 5].reset_index(drop=True)
+from observations import thin
 
 
 def job(args):

@@ -6,7 +6,8 @@ Real labeled movies only.
 Steps are scaled by the known count and by each particle's own speed, so a memoryless
 Brownian particle leaves independent values with variance one.
 """
-from phase1_hmm import PROJECT, load_examples
+from paths import PROJECT
+from phase0_kl_mixture import load_examples
 import numpy as np
 import pandas as pd
 

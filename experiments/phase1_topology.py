@@ -7,8 +7,11 @@
 3. Events: persistent rises and falls of local speed, alone and as support for HMM events.
 Settings are chosen on two movies and scored on the third.
 """
-from phase1_hmm import (PROJECT, Tracks, contiguous_blocks, find_events, fit_labeled, load_examples, posterior, rotated,
-                        score_events, MULTIPLIER_GRID)
+from paths import PROJECT
+from hmm import Tracks, fit_labeled, posterior, MULTIPLIER_GRID
+from metrics import contiguous_blocks
+from compare import find_events, rotated, score_events
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import numpy as np

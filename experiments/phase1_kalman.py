@@ -10,11 +10,12 @@ already includes the later camera position. Without camera error this is exactly
 Test: labeled movies with camera error added. 0.15 and 0.30 um are far beyond any real movie
 in the challenge. They show whether the method pays off when camera error is large.
 """
-from phase1_condition import camera_error
-from phase1_hmm import PROJECT, NOISE_UM, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior, step_tables
+from observations import camera_error
+from paths import PROJECT
+from hmm import NOISE_UM, Tracks, fit_labeled, fit_unlabeled, posterior, step_tables
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
-import sys
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize

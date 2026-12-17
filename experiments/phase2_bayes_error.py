@@ -10,8 +10,9 @@ Real labeled movies only, each scored with nothing learned from its own labels:
    posterior (one temperature, one offset per count) learned on the other two movies.
 3. Trust. Accuracy of the most confident positions.
 """
-from phase1_hmm import (PROJECT, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior,
-                        log_likelihood, step_tables, step_weights)
+from paths import PROJECT
+from hmm import Tracks, fit_labeled, fit_unlabeled, posterior, step_tables, step_weights
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
@@ -135,7 +136,7 @@ def main():
     with ProcessPoolExecutor(9) as pool:
         result = dict(pool.map(infer, jobs))
 
-        rows, bayes, trust, calibration, offsets = [], [], [], [], []
+        rows, bayes, trust, offsets = [], [], [], []
         near = []
         for held in names:
             rest = tuple(m for m in names if m != held)

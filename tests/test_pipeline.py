@@ -11,11 +11,50 @@ import numpy as np
 import pandas as pd
 from quality import check_counts, pack, verify
 from rate_checks import predict, score
-from phase1_hmm import Tracks, Params, posterior
-from phase2_multivalency import validation_movies
-from phase2_sites_check import CASES
-from phase2_files import save_csv
-from phase2_run_all import selected_sites
+from hmm import Tracks, Params, posterior
+from blocks import BlockTracks
+from depletion import Depleting, BINS
+from evaluate import assess, summarize
+from metrics import contiguous_blocks, score as count_score
+from site_selection import validation_movies
+from site_checks import CASES
+from checkpoint import save_csv
+from fit_movies import selected_sites
+
+
+class ModelChecks(unittest.TestCase):
+    def setUp(self):
+        self.frame = pd.DataFrame(dict(track_id=[1]*6+[2]*2, frame=[0,1,2,3,4,7,0,1],
+                                       x_um=np.arange(8)*.1, y_um=0., bonds=[1,1,2,2,2,1,2,1]))
+        self.p = Params(.45, .8, .012, .01, np.eye(6)[0], spread=.1)
+
+    def test_equal_one_frame_block_and_ordinary_likelihood(self):
+        full = Tracks(self.frame, 1., 10)
+        blocks = BlockTracks(self.frame, 1., 10, 1)
+        np.testing.assert_allclose(posterior(self.p, full)[0], posterior(self.p, blocks)[0])
+
+    def test_depletion_does_not_change_standard_model(self):
+        frames = BlockTracks(self.frame, 1., 10, 2)
+        frames.bin = np.zeros(frames.size, dtype=int)
+        baseline = posterior(self.p, frames)[0]
+        fixed = Depleting(**vars(self.p), used=0., shape=(.5,) * BINS)
+        falling = Depleting(**vars(self.p), used=.4, shape=(.5,) * BINS)
+        np.testing.assert_allclose(posterior(fixed, frames)[0], baseline)
+        self.assertFalse(np.allclose(posterior(falling, frames)[0], baseline))
+        np.testing.assert_allclose(posterior(self.p, frames)[0], baseline)
+
+    def test_windows_and_events_respect_track_boundaries(self):
+        truth = self.frame.bonds.to_numpy()
+        details = assess(self.frame, np.eye(6)[truth-1])
+        self.assertEqual(details.window.value_counts().to_dict(), {"change":1, "edge or gap":7})
+        counts = count_score(truth, truth, contiguous_blocks(self.frame), 2)
+        self.assertEqual(counts["matched"], 2)
+        self.assertEqual(counts["exact"], len(truth))
+        with tempfile.TemporaryDirectory() as temp:
+            summarize([details], Path(temp))
+            table = pd.read_csv(Path(temp)/"count_accuracy.csv")
+            self.assertEqual(table.exact.iloc[0], 1.)
+            self.assertEqual(table.positions.iloc[0], len(truth))
 
 
 class Policies(unittest.TestCase):

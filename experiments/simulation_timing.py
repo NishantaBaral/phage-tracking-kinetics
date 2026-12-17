@@ -1,13 +1,8 @@
-"""Two checks of the HMM.
-
-    python phase1_checks.py simulation   known event times, same pipeline
-    python phase1_checks.py kinetics     movies with known rates, no counts
-"""
-import sys
-from concurrent.futures import ProcessPoolExecutor
-from phase1_hmm import (PROJECT, PUBLIC, TOLERANCE_SECONDS, Tracks, evaluate_all, fit_labeled, fit_unlabeled,
-                        load_examples, report)
-from phase1_simulator import Movie, simulate_movie
+"""Compare Doob and HMM event timing on simulated tracks."""
+from hmm import Tracks, fit_labeled
+from paths import PROJECT
+from compare import evaluate_all, report, load_examples, TOLERANCE_SECONDS
+from simulator import Movie, simulate_movie
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -128,30 +123,6 @@ def plot(table):
     plt.close(fig)
 
 
-def fit_kinetics_movie(job):
-    name, p, info = job
-    frame = pd.read_parquet(PUBLIC / 'examples_kinetics' / 'tracks' / f'{name}.parquet').sort_values(['track_id', 'frame'])
-    return fit_unlabeled(p, Tracks(frame, info.dt_s, info.n_frames))
-
-
-def kinetics():
-    movies, manifest = load_examples()
-    p = fit_labeled(movies, manifest)
-    folder = PUBLIC / 'examples_kinetics'
-    info = pd.read_csv(folder / 'movies.csv').set_index('movie_id')
-    answers = pd.read_csv(folder / 'kinetics.csv').set_index('movie_id')
-    with ProcessPoolExecutor(3) as pool:
-        fits = dict(zip(answers.index, pool.map(fit_kinetics_movie, [(m, p, info.loc[m]) for m in answers.index])))
-    rows = []
-    for name, fit in fits.items():
-        a = answers.loc[name]
-        for quantity, estimate, truth in [('kon', fit.kon, a.kon), ('koff + kdig', fit.kloss, a.koff + a.kdig),
-                                          ('D1 vs D_anchor', fit.D1, a.D_anchor)]:
-            rows.append(dict(movie=name, quantity=quantity, estimate=estimate, truth=truth, ratio=estimate / truth))
-    table = pd.DataFrame(rows)
-    table.to_csv(PROJECT / 'phase1_kinetics_check.csv', index=False)
-    print(table.round(5).to_string(index=False))
-
 
 if __name__ == '__main__':
-    {'simulation': simulation, 'kinetics': kinetics}[sys.argv[1]]()
+    simulation()

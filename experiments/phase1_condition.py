@@ -6,23 +6,16 @@ Camera error is measured in each movie. The slowing per bond, particle spread an
 counts come from the three labeled movies. D1, kon and koff + kdig are fitted to each movie.
 Checks: separate halves of the tracks, and the same movie thinned to one-second frames.
 """
-from phase1_hmm import PROJECT, PUBLIC, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior
+from paths import PROJECT, PUBLIC
+from hmm import Tracks, fit_labeled, fit_unlabeled, posterior
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import sys
 import numpy as np
 import pandas as pd
 
-D1_TO_ANCHOR = 1 / 0.824  # mean ratio in the three movies with known D_anchor
-
-
-def camera_error(frame):
-    """Position error makes consecutive steps anticorrelated by minus its variance."""
-    track, at = frame.track_id.to_numpy(), frame.frame.to_numpy()
-    step = np.diff(frame[['x_um', 'y_um']].to_numpy(float), axis=0)
-    ok = (np.diff(track) == 0) & (np.diff(at) == 1)
-    both = ok[1:] & ok[:-1]
-    return np.sqrt(max(-(step[1:] * step[:-1]).sum(axis=1)[both].mean() / 2, 0))
+from observations import camera_error, D1_TO_ANCHOR
 
 
 def fit_job(job):

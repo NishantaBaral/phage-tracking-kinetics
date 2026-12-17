@@ -1,24 +1,24 @@
-"""Bond counts and rates for the movies Phase 1 left out: 18 binding sites, and the test set.
+"""Bond counts and rates for movies outside the main six-site group: 18 binding sites, and the test set.
 
-    python phase2_run_all.py labeled18   # does 18 sites still work at 6? check
-    python phase2_run_all.py data18      # the 10 movies of C01 and C03
-    python phase2_run_all.py test        # the 75 test movies
+    python fit_movies.py labeled18   # does 18 sites still work at 6? check
+    python fit_movies.py data18      # the 10 movies of C01 and C03
+    python fit_movies.py test        # the 75 test movies
 
-Settings follow phase1_run.py: camera error measured in each movie, the slowing per bond and the
+Settings follow fit_main.py: camera error measured in each movie, the slowing per bond and the
 particle-to-particle spread from the labeled movies, and D1, kon and kloss fitted to each movie's
 positions. Two things are new:
 
 - Any number of sites. With 18 sites the start distribution cannot be copied from the labeled
-  movies, so it is derived from the kinetics (phase2_multivalency.start_distribution).
+  movies, so it is derived from the kinetics (site_selection.start_distribution).
 - The test movies give the frame time but not the number of sites or the noise level, so the
   number of sites comes from phase2_multivalency.csv and the noise is always measured.
 
 Safe to stop and restart: a movie already in the output file with a saved count file is skipped.
 """
-from phase1_condition import D1_TO_ANCHOR, camera_error
-from phase1_harder_conditions import thin
-from phase1_hmm import PROJECT, PUBLIC, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior
-from phase2_multivalency import start_distribution
+from observations import D1_TO_ANCHOR, camera_error, load_examples
+from paths import PROJECT, PUBLIC
+from hmm import Tracks, fit_labeled, fit_unlabeled, posterior
+from site_selection import start_distribution
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import redirect_stdout
 from dataclasses import replace
@@ -27,7 +27,7 @@ import argparse
 import time
 import numpy as np
 import pandas as pd
-from phase2_files import save_csv
+from checkpoint import save_csv
 
 BONDS = PROJECT / 'submission' / 'bonds'
 

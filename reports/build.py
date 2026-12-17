@@ -7,7 +7,7 @@ import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import Circle, FancyArrowPatch
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.transforms import Bbox
 
@@ -22,6 +22,9 @@ W,H=612,792
 
 
 def read(name):
+    if name in ("hmm", "network"):
+        file = "comparison.csv" if name == "hmm" else "network.csv"
+        return pd.read_csv(ROOT/"experiments"/"results"/file)
     return pd.read_csv(ROOT/"results"/(name+".csv"))
 
 

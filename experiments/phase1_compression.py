@@ -5,8 +5,12 @@
 Parameters stay at their one-second fits, so differences come from the blocks alone.
 A visit is an unbroken stretch at one count within a track.
 """
-from phase1_blocks import BlockTracks
-from phase1_hmm import PROJECT, contiguous_blocks, find_events, fit_labeled, load_examples, posterior, rotated, score_events
+from blocks import BlockTracks
+from paths import PROJECT
+from metrics import contiguous_blocks
+from compare import find_events, rotated, score_events
+from hmm import fit_labeled, posterior
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import numpy as np

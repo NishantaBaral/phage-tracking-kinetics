@@ -1,6 +1,6 @@
 """Can we count bonds and tell 6 sites from 18 when the truth is 18? Simulated movies only.
 
-    python phase2_sites_check.py
+    python site_checks.py
 
 No real movie with 18 sites has known counts, so this is the only check of the 18-site model.
 Each movie is simulated with known counts, then counted with 6 sites and with 18, and classified
@@ -8,16 +8,18 @@ by the same likelihood comparison the real run uses. The 18-site rates are chose
 total rate of gaining a bond is similar to the matching 6-site condition, which is what the two
 pictures of the particle mean: 6 tailspikes or the 3 pockets inside each of them.
 """
-from phase1_hmm import PROJECT, Params, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior, log_likelihood
-from phase1_simulator import Movie, simulate_movie
-from phase2_multivalency import start_distribution
+from paths import PROJECT
+from hmm import Tracks, fit_labeled, fit_unlabeled, posterior, log_likelihood
+from observations import load_examples
+from simulator import Movie, simulate_movie
+from site_selection import start_distribution
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
 from dataclasses import replace
 import io
 import numpy as np
 import pandas as pd
-from phase2_files import save_csv
+from checkpoint import save_csv
 
 CASES = {'6 sites, like C09': dict(N=6, kon=0.0195, kloss=0.014),
          '18 sites, same total gain': dict(N=18, kon=0.0065, kloss=0.014),

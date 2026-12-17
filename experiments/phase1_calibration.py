@@ -9,10 +9,11 @@ fitted to each movie's positions as usual. Counts are scored on the labeled movi
 anything learned from labels taken from the other two. D_anchor is scored on the movies where
 it is known.
 """
-import phase1_hmm as hmm
-from phase1_hmm import PROJECT, PUBLIC, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior
+import hmm
+from paths import PROJECT, PUBLIC
+from hmm import Tracks, fit_labeled, fit_unlabeled, posterior
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 import numpy as np
 import pandas as pd
 

@@ -54,7 +54,7 @@ $$
 
 The first term approximates movement during the interval using endpoint diffusivities. The second represents position measurement error at both endpoints. This approximation does not integrate every possible intermediate motion path. We use forward and backward recursions to combine motion evidence with count transitions. The most probable marginal count at each position maximizes expected per-position correctness under the fitted model. The procedure uses future observations and is intended for offline analysis.
 
-[HMM implementation](../src/phase1_hmm.py) · [Site comparison](../src/phase2_multivalency.py) · [Count fitting](../src/phase2_run_all.py)
+[HMM implementation](../src/hmm.py) · [Site comparison](../src/site_selection.py) · [Count fitting](../src/fit_movies.py)
 
 ## 3. Which observations are informative?
 
@@ -76,7 +76,7 @@ The window comparison scores the center observation. Adjacent windows overlap, a
 
 **Calibration.** Mean confidence was 57.8%, about 1.7 points above observed accuracy. Among the 30,243 observations assigned more than 90% confidence, 95.1% were exact. We retained all observations for submission. The model’s average confidence is a useful diagnostic, with no claim that it establishes a mathematical ceiling.
 
-[HMM totals](../results/hmm.csv) · [Network results](../results/network.csv) · [Window analysis](../results/by_window.csv) · [Confidence bands](../results/by_confidence_band.csv)
+[HMM results](../results/count_accuracy.csv) · [Historical comparisons](../experiments/results/comparison.csv) · [Network results](../experiments/results/network.csv) · [Window analysis](../results/by_window.csv) · [Confidence bands](../results/by_confidence_band.csv)
 
 ## 4. Deciding between six and 18 available sites
 
@@ -126,7 +126,7 @@ For 13 movies, we used a movie-specific share. For the other 137, we assigned ab
 
 **Diffusion.** We report $D_{\mathrm{anchor}}=D_1/0.824$ in µm²/s. The denominator is the mean calibration ratio estimated from the three known-rate movies. When each was calibrated using the other two, relative errors ranged from −1.3% to +1.7%. Only three observations support this check. Single-calibrator bounds show sensitivity to that choice and do not provide a complete confidence interval.
 
-[Calibration check](../src/rate_checks.py) · [Four parameter scores](../results/kinetic_validation.csv) · [Steady estimates](../results/kinetic_errors.csv) · [Profile ranges](../src/phase1_profile_ranges.py) · [Sensitivity calculation](../src/analysis.py)
+[Calibration check](../src/rate_checks.py) · [Four parameter scores](../results/kinetic_validation.csv) · [Steady estimates](../results/kinetic_errors.csv) · [Profile ranges](../src/profile_ranges.py) · [Sensitivity calculation](../src/analysis.py)
 
 ## 6. Recording conditions and submission integrity
 

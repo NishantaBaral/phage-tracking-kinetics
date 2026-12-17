@@ -1,7 +1,7 @@
 """Build and check the submission: one rate row per movie, and bond counts for all 150 movies.
 
-    python phase2_submission.py landings   # measure the fall in landings (once)
-    python phase2_submission.py build      # write params_data.csv and params_test.csv
+    python submission.py landings   # measure the fall in landings (once)
+    python submission.py build      # write params_data.csv and params_test.csv
 
 Where each number comes from:
 
@@ -17,13 +17,13 @@ koff,kdig Only their sum is visible in a movie with a steady LPS level. Profile 
           middling guess costs less than guessing zero.
 D_anchor  D1 / 0.824, the ratio measured in the three movies with known D_anchor.
 """
-from phase1_condition import D1_TO_ANCHOR
-from phase1_hmm import PROJECT, PUBLIC
+from observations import D1_TO_ANCHOR
+from paths import PROJECT, PUBLIC
 from concurrent.futures import ProcessPoolExecutor
 import sys
 import numpy as np
 import pandas as pd
-from phase2_files import save_csv
+from checkpoint import save_csv
 
 SUB = PROJECT / 'submission'
 LANDINGS = PROJECT / 'phase2_landings.csv'

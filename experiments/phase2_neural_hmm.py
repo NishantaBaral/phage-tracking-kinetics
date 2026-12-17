@@ -17,13 +17,14 @@ to stop. The third movie's counts are used only for the final score. Comparisons
 A first version used a learning rate of 1e-3 with a patience of 3. It damaged the HMM's starting
 point and stopped before recovering, so the settings here are gentler.
 """
-import phase1_hmm as hmm
-from phase1_hmm import PROJECT, MULTIPLIER_GRID, Tracks, fit_labeled, fit_unlabeled, load_examples, posterior
+import hmm
+from paths import PROJECT
+from hmm import MULTIPLIER_GRID, Tracks, fit_labeled, fit_unlabeled, posterior
+from phase0_kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import sys
 import time
-import warnings
 import numpy as np
 import pandas as pd
 import torch

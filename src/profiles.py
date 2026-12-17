@@ -1,17 +1,17 @@
 """How far can koff and kdig be told apart? Profile likelihood with a falling LPS level.
 
-    python phase1_profile.py
+    python profiles.py
 
 Digestion uses up LPS: c(t) = 1 - used * A(t) / A(end), with A the bond-seconds of all particles.
 Gains run at kon c(t) (N - k) and landings at a rate proportional to c(t), as in the challenge README.
 For each fixed 'used', D1, kon and kloss are refitted. Bond gains and landings are kept separate so
 they can be compared. used = kdig A(end) / S, where S is the LPS stock, so kdig needs S as well.
 """
-import phase1_hmm as hmm
-from phase1_blocks import BlockTracks
-from phase1_depletion import BINS, BLOCK, Depleting, bond_seconds, step_tables, step_weights
-from phase1_harder_conditions import thin  # noqa: F401  (kept for 5 s movies)
-from phase1_hmm import PROJECT, PUBLIC, Params, fit_labeled, load_examples, log_likelihood, posterior
+from blocks import BlockTracks
+from depletion import BINS, BLOCK, Depleting, bond_seconds
+from paths import PROJECT, PUBLIC
+from hmm import Params, fit_labeled, log_likelihood, posterior
+from observations import load_examples
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import fields, replace
 import sys
@@ -20,7 +20,6 @@ import pandas as pd
 from scipy.optimize import minimize
 
 GRID = np.r_[0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.27, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95]
-plain = hmm.step_tables, hmm.step_weights
 
 
 def landing_likelihood(frame, A, n_frames):
@@ -39,10 +38,8 @@ def job(args):
     n_frames = int(info.n_frames)
     tracks = BlockTracks(frame, info.dt_s, n_frames, BLOCK)
     tracks.bin = np.minimum(frame.frame.to_numpy()[tracks.anchor] * BINS // n_frames, BINS - 1)
-    hmm.step_tables, hmm.step_weights = plain
     gamma = tracks.expand(posterior(p, tracks)[0])
     A = bond_seconds(gamma @ np.arange(1, 7), frame, info)
-    hmm.step_tables, hmm.step_weights = step_tables, step_weights
     base = Depleting(**{f.name: getattr(p, f.name) for f in fields(Params)}, shape=tuple((np.cumsum(A) - A / 2) / A.sum()))
     q, logs, pars = np.log([p.D1, p.kon, p.kloss]), [], []
     for u in GRID:

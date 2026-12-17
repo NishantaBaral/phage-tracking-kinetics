@@ -1,8 +1,8 @@
 """Does a movie have 6 or 18 binding sites? Fit the HMM both ways and compare the likelihoods.
 
-    python phase2_multivalency.py check    # two movies of each kind, with timings
-    python phase2_multivalency.py data     # 36 main-set movies with known truth
-    python phase2_multivalency.py test     # the 75 test movies: truth hidden
+    python site_selection.py check    # two movies of each kind, with timings
+    python site_selection.py data     # 36 main-set movies with known truth
+    python site_selection.py test     # the 75 test movies: truth hidden
 
 With 18 sites a particle can hold far more bonds, and the extra drag makes it crawl, so the
 movies differ in how slow their slowest particles are. The honest way to use that is the model
@@ -14,9 +14,9 @@ values of N are treated the same way: a particle lands holding one bond at a uni
 the frame, and a particle already present at frame 0 starts from the quasi-stationary
 distribution of the chain.
 """
-from phase1_condition import camera_error
-from phase1_hmm import (PROJECT, PUBLIC, Params, Tracks, fit_labeled, load_examples,
-                        log_likelihood, fit_unlabeled)
+from observations import camera_error, load_examples
+from paths import PROJECT, PUBLIC
+from hmm import Tracks, fit_labeled, log_likelihood, fit_unlabeled
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import redirect_stdout
 from dataclasses import replace
@@ -25,7 +25,7 @@ import sys
 import time
 import numpy as np
 import pandas as pd
-from phase2_files import save_csv
+from checkpoint import save_csv
 from scipy.linalg import expm
 
 OUT = PROJECT / 'phase2_multivalency.csv'
