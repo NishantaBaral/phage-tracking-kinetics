@@ -22,9 +22,8 @@ W,H=612,792
 
 
 def read(name):
-    if name in ("hmm", "network"):
-        file = "comparison.csv" if name == "hmm" else "network.csv"
-        return pd.read_csv(ROOT/"experiments"/"results"/file)
+    if name == "hmm":
+        return pd.read_csv(ROOT/"experiments"/"results"/"comparison.csv")
     return pd.read_csv(ROOT/"results"/(name+".csv"))
 
 
@@ -60,8 +59,8 @@ def begin(n,label,heading,intro):
     text(40,67,heading,22,INK,True,serif=True)
     text(40,110,intro,10.9)
     rule(745)
-    text(40,757,"SINGLE-PARTICLE TRACKING     /     HACKATHON REPORT",8,SLATE,True)
-    text(572,757,f"{n:02d}    /    06",8,TEAL,True,"right")
+    text(40,757,"NISHANTA BARAL  AND  BRENDA ALVAREZ",8,SLATE,True)
+    text(572,757,f"{n:02d}    /    07",8,TEAL,True,"right")
 
 
 def crop(name,top,bottom):
@@ -139,14 +138,78 @@ def first(pdf):
     text(40,583,"Allowing individual particles to move at different speeds raised accuracy from\n"
                 "49.1% to 56.1%. The HMM selects the most probable count at each position using\n"
                 "the whole track, including observations on both sides of missing frames.")
-    title(656,"What the submission covers")
-    text(40,684,"All 150 movies have count and rate estimates. The organizers hold the answers for\n"
-                "these movies, so the 56.1% result applies only to the three labeled examples.")
+    title(656,"What we learned about the phage")
+    text(40,684,"More LPS makes bonds form faster without changing how fast they are lost. Conditions\n"
+                "with the same listed settings also split into two kinetic groups. See the next page.")
+    finish(pdf)
+
+
+def spread(ax,row,x,key,color,marker,vertical=True):
+    """Median of five movies with a line from the smallest to the largest."""
+    mid,low,high=(row[f"{key}_{stat}"] for stat in ("median","min","max"))
+    ax.plot([x,x] if vertical else [low,high],[low,high] if vertical else [x,x],color=color,lw=1.3,alpha=.55,solid_capstyle="round")
+    if vertical: ax.plot(x,mid,marker,color=color,ms=6.5,mec="white",mew=.8,zorder=4)
+
+
+def findings(pdf):
+    d=read("condition_kinetics").set_index("condition")
+    f=read("kinetic_findings").set_index("finding")
+    slope,steady=(f.loc[f"LPS exponent of {k}"] for k in ("starting kon","kon assuming steady LPS"))
+    begin(2,"FINDINGS","What we learned about the phage",
+          "Each movie was fitted on its own. Comparing the fits across conditions shows what\n"
+          "controls how firmly a phage is held.")
+    text(40,166,"More LPS speeds up bond formation",11,bold=True)
+    text(328,166,"Same listed settings, two groups",11,bold=True)
+    ax=axis(78,200,206,170)
+    for name,shift in [("C15",1),("C09",.86),("C13",1.16),("C08",1)]:
+        x=d.rel_lps[name]*shift
+        spread(ax,d.loc[name],x*.95,"kon",TEAL,"o")
+        spread(ax,d.loc[name],x*1.05,"loss",RUST,"s")
+    u=np.array([.13,7.8])
+    ax.plot(u,f.loc["starting kon at reference LPS, from the fit","value"]*u**slope.value,color=TEAL,lw=1,alpha=.6,zorder=0)
+    ax.set(xscale="log",yscale="log",xlim=(.11,10),ylim=(.0017,.26),xticks=[.167,1,6],xticklabels=["0.167","1","6"],
+           yticks=[.003,.01,.03,.1],yticklabels=["0.003","0.01","0.03","0.1"])
+    ax.minorticks_off()
+    ax.grid(axis="y",color=LINE)
+    ax.set_xlabel("Relative LPS concentration",fontsize=9)
+    ax.set_ylabel("Rate per second",fontsize=9)
+    ax.text(1.9,.085,"Formation",ha="right",color=INK,weight="bold",fontsize=9)
+    ax.text(2.5,.0088,"Total loss",ha="center",color=INK,weight="bold",fontsize=9)
+    ax=axis(366,200,202,170)
+    for names,color,marker in [(["C05","C09","C10","C11"],TEAL,"o"),(["C04","C12"],RUST,"s")]:
+        for name in names:
+            spread(ax,d.loc[name],d.loss_median[name],"kon",color,marker)
+            spread(ax,d.loc[name],d.kon_median[name],"loss",color,marker,False)
+    ax.set(xscale="log",yscale="log",xlim=(.0015,.03),ylim=(.0021,.05),xticks=[.002,.005,.01,.02],
+           xticklabels=["0.002","0.005","0.01","0.02"],yticks=[.003,.01,.03],yticklabels=["0.003","0.01","0.03"])
+    ax.minorticks_off()
+    ax.grid(axis="y",color=LINE)
+    ax.set_xlabel("Total loss per second",fontsize=9)
+    ax.set_ylabel("Formation per second",fontsize=9)
+    ax.text(.0112,.0225,"C05, C09\nC10, C11",ha="right",va="center",color=INK,fontsize=9)
+    ax.text(.0046,.0047,"C04, C12",ha="left",va="center",color=INK,fontsize=9)
+    note(414,"Left: 9NA with six sites in C15, C09, C13 and C08. Right: conditions that share 9NA, six sites and the\n"
+             "reference concentrations. Markers are medians of five movies and lines run from smallest to largest.")
+    crop("kinetics",153,452)
+    title(466,"Bond formation follows LPS")
+    text(40,491,f"Over a 36-fold range of LPS, formation rises with an exponent of {slope.value:.2f} ± {slope.standard_error:.2f}, close to\n"
+                f"proportional. Median loss stays between {d.loss_median[['C15','C09','C13','C08']].min():.3f} and {d.loss_median[['C15','C09','C13','C08']].max():.3f} per second. Without the correction\n"
+                f"for LPS used up during a movie, the exponent is {steady.value:.2f} ± {steady.standard_error:.2f}.")
+    title(556,"Two groups share the same listed settings")
+    text(40,581,f"C04 and C12 lose bonds {f.loc['ratio of median total loss','value']:.1f} times more slowly than C05, C09, C10 and C11, and form\n"
+                f"them {f.loc['ratio of median kon','value']:.1f} times more slowly. The loss rates do not overlap in any of the 30 movies.\n"
+                "Something that is not listed must differ.")
+    title(646,"Digestion shows when LPS runs down")
+    fall=-100*d.landing_change[["C02","C08","C13"]]
+    n=int(d.digestion_above_zero[["C02","C08","C13"]].sum())
+    text(40,671,f"New landings fell {fall.min():.0f}% to {fall.max():.0f}% in C02, C08 and C13, and did not change in C15, where LPS\n"
+                f"is scarce. Digestion is above zero in all {n} movies of those three conditions, with a\n"
+                f"median {100*f.loc['median digestion share, C02 C08 C13','value']:.0f}% share of bond loss.")
     finish(pdf)
 
 
 def model(pdf):
-    begin(2,"MODEL","How the model reads a track",
+    begin(3,"MODEL","How the model reads a track",
           "At each observation the hidden state is the number of bonds. Steps of different\n"
           "sizes provide evidence for each count. The HMM weighs the possible sequences.")
     title(174,"A particle can gain or lose a bond")
@@ -174,23 +237,20 @@ def model(pdf):
                 "mobility for each particle. A forward and backward pass combines these clues.")
     title(501,"Why the final model uses individual speeds")
     scores=read("hmm").set_index("method")
-    network=read("network")
-    nn=network.loc[network.method.eq("Neural HMM"),"exact_accuracy"]
-    labels=["Doob decoder","HMM with shared speed","Neural HMM, best of two runs","HMM with individual speeds"]
-    vals=[scores.loc["Doob (Phase 0)","exact_accuracy"],scores.loc["HMM, refit, no particle spread","exact_accuracy"],
-          nn.max(),scores.loc["HMM, refit","exact_accuracy"]]
+    labels=["Step patterns plus time (Doob)","HMM with shared speed","HMM with individual speeds"]
+    vals=[scores.loc[k,"exact_accuracy"] for k in ("Doob (Phase 0)","HMM, refit, no particle spread","HMM, refit")]
     ax=axis(207,535,352,114)
-    ax.set(xlim=(0,.69),xticks=[],yticks=range(4),yticklabels=labels,ylim=(3.5,-.5))
-    ax.barh(range(4),vals,color=[SLATE,SLATE,SLATE,TEAL],height=.55)
+    ax.set(xlim=(0,.69),xticks=[],yticks=range(3),yticklabels=labels,ylim=(2.5,-.5))
+    ax.barh(range(3),vals,color=[SLATE,SLATE,TEAL],height=.5)
     for j,v in enumerate(vals):ax.text(v+.012,j,f"{v:.1%}",va="center",weight="bold")
-    note(670,"Pooled exact accuracy across three held-out rotations. The two neural fits scored 48.3% and 44.8%.\n"
-             "Most of the loss came from one movie. With only two training movies per fold, generalization is uncertain.")
+    note(670,"Pooled exact accuracy across three held-out rotations. Speeds vary by about 13.5% between particles,\n"
+             "close to the 16% drop in mobility from five bonds to six.")
     crop("models",488,717)
     finish(pdf)
 
 
 def errors(pdf):
-    begin(3,"VALIDATION","Six bonds often look like five",
+    begin(4,"VALIDATION","Six bonds often look like five",
           "The HMM gets 71.0% of one-bond positions right. At six bonds it gets 33.8% right\n"
           "and predicts five more than half the time. Many errors are off by a single bond.")
     title(171,"Predicted count for each true count")
@@ -227,7 +287,7 @@ def errors(pdf):
 
 
 def sites(pdf):
-    begin(4,"SITE CLASSIFICATION","Choosing six or 18 sites",
+    begin(5,"SITE CLASSIFICATION","Choosing six or 18 sites",
           "The model fits both possibilities using up to 250 tracks per movie. It favors the site\n"
           "count that gives the observed positions higher likelihood. This is a movie-level choice.")
     title(173,"35 of 36 movies with known site counts classified correctly")
@@ -248,18 +308,17 @@ def sites(pdf):
     note(519,"Each bar averages the exact-count percentages of the simulated movies in its group. Results describe\n"
              "these simulations only. No real 18-site movie has per-position ground truth.")
     crop("sites",270,560)
-    title(580,"Why we use the classifier on test movies")
-    text(40,609,"Our first rule required perfect validation and would have assigned six sites to every\n"
-                "test movie. The final rule considers the direction of the errors. It accepts the\n"
-                "classifier when it beats an all-six rule, avoids false 18-site calls on known movies\n"
-                "and passes the simulation and convergence checks.")
-    note(697,"This rule was chosen after seeing validation results. With only 26 known six-site comparisons, zero\n"
-             "observed false positives leaves uncertainty about future errors.")
+    title(580,"What it decided for the test movies")
+    text(40,609,"Both fits converged on all 75 test movies. The comparison chose six sites for 63 and\n"
+                "18 sites for 12. Three of the 12 were close calls. For those, the two models still give\n"
+                "the same count at 67% to 89% of positions.")
+    note(682,"We chose the rule for accepting this classifier after seeing the validation results. No known six-site\n"
+             "movie was called 18, but 26 movies cannot rule out such errors. The true site counts are hidden.")
     finish(pdf)
 
 
 def rates(pdf):
-    begin(5,"KINETICS","How close were the estimates?",
+    begin(6,"RATE ACCURACY","How close were the estimates?",
           "We withheld each known movie’s answers in turn and recalibrated on the other two.\n"
           "We tested the pooled split used for 137 movies. Three separate examples have labels.")
     title(174,"Errors on the three examples")
@@ -297,36 +356,40 @@ def rates(pdf):
 
 def delivery(pdf):
     d=read("conditions").set_index("group")
+    k=read("condition_kinetics").set_index("condition")
     t=d.loc["Test"]
-    a=d.drop(index="Test")
-    begin(6,"RESULTS","What the estimates support",
-          "We estimated formation, release, digestion and single-anchor diffusion for each\n"
-          "movie. The hardest distinction is whether a lost bond was released or digested.")
-    title(170,"Mean confidence by experimental condition")
-    ax=axis(75,213,495,137)
-    bars=np.arange(len(a))
-    ax.set(xlim=(-.6,len(a)-.4),ylim=(0,1),xticks=bars,xticklabels=a.index,yticks=[0,.25,.5,.75,1],
-           yticklabels=["0%","25%","50%","75%","100%"])
-    ax.tick_params(axis="x",labelsize=8)
-    ax.bar(bars,a.model_confidence,color=[RUST if n else TEAL for n in a.eighteen_sites],width=.7)
-    ax.grid(axis="y",color=LINE)
-    for j,v in enumerate(a.model_confidence):
-        ax.text(j,v+.026,f"{100*v:.0f}",ha="center",fontsize=8)
-    note(388,"Bars show average model probability for the selected count, weighted by positions. Orange marks\n"
-             "18-site conditions. True accuracy remains unknown. Each condition includes five movies.")
-    crop("conditions",159,428)
-    title(446,"The main uncertainty in the rate estimates")
-    text(40,475,"The motion constrains total loss more directly than its two components. Of 20\n"
-                "movies with depletion profiles, three give narrower ranges and ten give partial\n"
-                "information. Seven have broad ranges. Another 130 have no fitted profile.")
-    text(40,544,"In 137 movies we use the same estimated digestion fraction of 55.0%. For each\n"
-                "movie the total loss rate stays specific to that movie. This assumption can miss\n"
-                "cases where the true digestion rate is zero.")
-    title(621,"What the submission contains")
-    text(40,648,f"Main set   ·   75 movies, 65 with six sites and 10 with 18 sites.\n"
+    begin(7,"RESULTS","Estimates for every condition",
+          "Medians over the movies in each condition. The four parameters were estimated for all\n"
+          "150 movies. Formation is per free site and loss is per bond.")
+    columns=[(40,"left"),(106,"left"),(172,"right"),(230,"right"),(278,"right"),(346,"right"),(398,"right"),(462,"right"),(516,"right"),(572,"right")]
+    heads=["Condition","Phage","Sites","Phage","LPS","Formation","Loss","Diffusion","Mean","Confi-"]
+    units=["","","","conc.","conc.","10⁻³ /s","10⁻³ /s","µm²/s","bonds","dence"]
+    for (x,side),a,b in zip(columns,heads,units):
+        text(x,160,a,8.6,SLATE,True,side)
+        text(x,172,b,8.6,SLATE,False,side)
+    rule(188)
+    marks={"C05":" ᵃ","C10":" ᵇ","C11":" ᶜ"}
+    for i,(name,row) in enumerate(d.iterrows()):
+        y=194+15.2*i+(5 if name=="Test" else 0)
+        if name=="Test":
+            rule(y-4)
+            first5=["Test","–","6 or 18","–","–"]
+        else:
+            q=k.loc[name]
+            first5=[name+marks.get(name,""),q.particle,str(q.sites),f"{q.rel_particle:g}",f"{q.rel_lps:g}"]
+        cells=first5+[f"{1000*row.median_kon:.1f}",f"{1000*row.median_loss:.1f}",f"{row.median_D_anchor:.2f}",f"{row.mean_count:.2f}",f"{row.model_confidence:.0%}"]
+        for (x,side),v in zip(columns,cells):text(x,y,v,9.2,INK,x==40,side)
+    note(449,"ᵃ High noise.   ᵇ 0.2 s per frame.   ᶜ 5 s per frame.   All others are 1 s with standard noise. Mean bonds and\n"
+             "confidence are averaged over positions. Confidence is the model's own probability, not measured accuracy.")
+    title(497,"The main uncertainty in the rate estimates")
+    text(40,524,"Motion constrains total loss more directly than its two parts. Thirteen movies have\n"
+                "enough LPS depletion for their own split between release and digestion. The other 137\n"
+                "use a pooled digestion share of 55.0%, which can miss cases where digestion is zero.")
+    title(606,"What the submission contains")
+    text(40,633,f"Main set   ·   75 movies, 65 with six sites and 10 with 18 sites.\n"
                 f"Test set    ·   75 movies, {int(t.six_sites)} assigned six sites and {int(t.eighteen_sites)} assigned 18 sites.\n"
                 f"Total          ·   {d.positions.sum():,} positions, 150 count files and two parameter tables.")
-    note(714,"All 152 files passed the structural checks. The answers for these movies are hidden.")
+    note(702,"All 152 files passed the structural checks. The answers for these movies are hidden.")
     finish(pdf)
 
 
@@ -334,7 +397,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     (ROOT/"reports").mkdir(exist_ok=True)
     with PdfPages(ROOT/"reports"/"tracking.pdf",metadata={"Title":"Counting bonds from motion"}) as pdf:
-        for render in (first,model,errors,sites,rates,delivery):
+        for render in (first,findings,model,errors,sites,rates,delivery):
             render(pdf)
 
 

@@ -1,12 +1,14 @@
 # Inferring bond counts and binding kinetics from single-particle motion
 
-**Hackathon research report · 17 December 2026**
+**Nishanta Baral and Brenda Alvarez · Hackathon research report · 17 December 2026**
 
-[Illustrated summary](tracking.pdf) · [Analysis notebook](../notebooks/results.ipynb) · [Code and data requirements](../REPRODUCE.md)
+[Two-page summary](summary.pdf) · [Illustrated report](tracking.pdf) · [Analysis notebook](../notebooks/results.ipynb) · [Code and data requirements](../REPRODUCE.md)
 
 ## Abstract
 
 Several bonds slow a particle moving on a membrane. The difficulty in reading the bond count from motion is that a slow step can also arise by chance, or because the particle itself moves slowly. We used a continuous-time hidden Markov model (HMM) with a separate mobility multiplier for each track. Across 1,109,999 observations in three labeled six-site movies, the model recovered **56.1% of counts exactly** and **96.9% within one bond**. A version with a common mobility scale recovered 49.1% exactly. In a separate comparison of the number of available sites, the likelihood-based decision was correct for 35 of 36 known movies. On three additional movies with known kinetics, the mean absolute percentage error was 5.6% for total bond loss and 47.5% for release alone. Both release and digestion remove a bond, so their individual rates are difficult to recover from motion.
+
+Comparing the fitted rates across conditions, bond formation rises almost in proportion to LPS concentration while bond loss stays nearly constant. Conditions that share a particle type, site count and concentrations separate into two kinetic groups.
 
 The submission contains predictions for every requested position. Of the 75 test movies, 63 were assigned six sites and 12 were assigned 18. The organizers hold the challenge answers.
 
@@ -130,9 +132,23 @@ For 13 movies, we used a movie-specific share. For the other 137, we assigned ab
 
 [Calibration check](../src/rate_checks.py) · [Four parameter scores](../results/kinetic_validation.csv) · [Steady estimates](../results/kinetic_errors.csv) · [Profile ranges](../src/profile_ranges.py) · [Sensitivity calculation](../src/analysis.py)
 
-## 6. Recording conditions and submission integrity
+## 6. What the rates show across conditions
 
-![Average model confidence across the 15 known conditions](../figures/conditions.png)
+![Formation and loss against LPS concentration, and two kinetic groups with the same listed settings](../figures/kinetics.png)
+
+These comparisons use the submitted estimates for main-set movies. Each condition has five movies, and the figure shows their median, smallest and largest values.
+
+**Bond formation follows LPS.** We compared 9NA movies with six sites in C15, C09, C13 and C08, which span 0.167 to 6 times the reference LPS concentration. A straight-line fit to the logarithms of 20 movies gives $k_{\mathrm{on}}\propto[\mathrm{LPS}]^{1.08\pm0.03}$, where the uncertainty is the standard error of the slope. Median formation rises from 0.0027 to 0.131 s⁻¹. Median total loss stays between 0.014 and 0.018 s⁻¹. The mean count rises from 1.5 to 4.9 bonds.
+
+**The exponent depends on the depletion correction.** The submitted formation rate refers to the start of the movie. Using the rates fitted under a steady LPS level, the exponent is 0.89 ± 0.06. Both values support a strong, roughly proportional dependence. They do not settle whether it is exactly proportional. C13 and C15 also have six times the reference particle concentration.
+
+**Two groups share the same listed settings.** C04, C05, C09, C10, C11 and C12 all use 9NA with six sites at the reference concentrations. C05 has higher noise, and C10 and C11 have other frame times. C04 and C12 match C09 in every listed setting. Their median total loss is 0.0027 s⁻¹, against 0.0153 s⁻¹ in the other four, a ratio of 5.6. Median formation is 3.9 times lower. The largest loss rate in C04 and C12 is 0.0037 s⁻¹ and the smallest in the others is 0.0131 s⁻¹, so the 30 movies do not overlap. The organizers state that conditions with the same known settings can differ in what is unknown. The data do not tell us what that difference is.
+
+**Digestion is visible where LPS runs down.** Between the first and last thirds of the movie, new landings fell by 26% in C02, 33% in C08 and 30% in C13. They changed by less than 1% in C15. The lower limit of the approximate 95% profile range for digestion is above zero in all 15 movies of C02, C08 and C13, with a median share of 57% of bond loss. In C15 no movie excludes zero. Landings also fell by 28% in C01, an 18-site condition for which we did not fit a depletion profile.
+
+[Rates by condition](../results/condition_kinetics.csv) · [Fitted exponents and group ratios](../results/kinetic_findings.csv) · [Calculation](../src/findings.py)
+
+## 7. Recording conditions and submission integrity
 
 Among the main-set conditions, mean confidence was 71.2% at five frames per second in C10 and 40.5% at one frame every five seconds in C11. The high confidence of 82.5% in C15 accompanied a low mean estimated count of 1.48. Differences between conditions also reflect particle properties and experimental settings. These are descriptive comparisons without ground-truth scores.
 

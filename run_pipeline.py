@@ -125,6 +125,8 @@ def main():
     diagnostics = {"explore": "explorer", "summarize": "analysis", "rates": "rate_checks"}
     if args.command in diagnostics:
         stage(diagnostics[args.command])
+        if args.command == "summarize":
+            stage("findings")
         return
     if args.command == "predict":
         stamp = work/"policy.txt"

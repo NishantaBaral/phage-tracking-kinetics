@@ -20,6 +20,7 @@ from site_selection import validation_movies
 from site_checks import CASES
 from checkpoint import save_csv
 from fit_movies import selected_sites
+from findings import power_law
 
 
 class ModelChecks(unittest.TestCase):
@@ -201,6 +202,14 @@ class Files(unittest.TestCase):
         save_csv(params,path)
         with self.assertRaisesRegex(ValueError,"Invalid rate"):
             verify(self.data,self.work)
+
+class FindingTests(unittest.TestCase):
+    def test_power_law_recovers_exponent_and_reference_value(self):
+        x = np.array([.167, 1, 1, 6])
+        slope, error, start = power_law(x, .02*x**1.1)
+        np.testing.assert_allclose([slope, start], [1.1, .02])
+        self.assertLess(error, 1e-8)
+
 
 if __name__=="__main__":
     unittest.main()

@@ -1,0 +1,14 @@
+finding,value,standard_error,movies
+LPS exponent of starting kon,1.08208,0.0337463,20
+"starting kon at reference LPS, from the fit",0.0195287,,20
+LPS exponent of kon assuming steady LPS,0.888901,0.0611378,20
+"kon assuming steady LPS at reference LPS, from the fit",0.0145413,,20
+"median kon, C05 C09 C10 C11",0.0181431,,20
+"median kon, C04 C12",0.00466106,,10
+ratio of median kon,3.89248,,30
+"median total loss, C05 C09 C10 C11",0.0152672,,20
+"median total loss, C04 C12",0.00274024,,10
+ratio of median total loss,5.5715,,30
+"smallest total loss, C05 C09 C10 C11",0.0131374,,20
+"largest total loss, C04 C12",0.00372094,,10
+"median digestion share, C02 C08 C13",0.571429,,15

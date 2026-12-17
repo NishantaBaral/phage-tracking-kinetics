@@ -9,6 +9,6 @@ Download [the interactive demo](demo.html) and open it locally. It follows 22 si
 | [Model comparison](models.png) | Exact count accuracy on the three labeled movies |
 | [Confusion matrix](confusion.png) | Read each true-count row across to see which counts the model selected. |
 | [Site comparison](sites.png) | The effect of choosing six or 18 sites in simulations |
-| [Conditions](conditions.png) | Mean probability assigned to the selected count, weighted by observed positions |
+| [Kinetics](kinetics.png) | Left: formation and loss against LPS. Right: conditions with the same listed settings. Markers are medians of five movies and lines run from smallest to largest. |
 
 Run `python reports/build.py` from the repository root to recreate the six PNGs and the [illustrated PDF](../reports/tracking.pdf). The [reproduction guide](../REPRODUCE.md) includes the separate command for the demo.

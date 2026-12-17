@@ -62,6 +62,7 @@ python run_pipeline.py package --data public --work work/reviewed
 |---|---|
 | `submission.zip` and `submission.zip.sha256` | Two parameter tables and 150 bond-count files under `submission/`, plus a separate archive checksum |
 | `analysis/conditions.csv` | Summaries by main-set condition and an aggregate test row |
+| `analysis/condition_kinetics.csv` and `analysis/kinetic_findings.csv` | Rates by condition, the LPS exponent and the comparison of conditions with the same listed settings |
 | `analysis/movie_sensitivity.csv` | Four estimates per movie, steady and adjusted formation rates, calibration bounds and sensitivity to the loss split |
 | `analysis/kinetic_validation.csv` | Aggregate errors when each known kinetic movie is held out of calibration |
 | `analysis/kinetic_predictions.csv` | Individual predictions for the three kinetic examples |
