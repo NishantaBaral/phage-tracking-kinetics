@@ -55,4 +55,4 @@ python -m unittest discover -s tests -q
 python reports/build.py
 ```
 
-To fit real movies, follow the [reproduction guide](REPRODUCE.md). Raw trajectories, individual predictions, model weights and run logs stay local. AI coding assistance was used for software development, analysis and documentation.
+To fit real movies, follow the [reproduction guide](REPRODUCE.md). Raw trajectories, individual predictions, model weights and run logs stay local. AI coding assistance was used for software development, analysis and documentation, with heavy input from the authors.
