@@ -55,7 +55,7 @@ def begin(n,label,heading,intro):
     global fig
     fig=plt.figure(figsize=(W/72,H/72),facecolor="white")
     text(40,28,"PHAGE TRACKING    /    "+label,8.8,TEAL,True)
-    text(572,28,"17 DEC 2026   /   BASELINE",8.8,SLATE,True,"right")
+    text(572,28,"17 DEC 2026   /   FINAL",8.8,SLATE,True,"right")
     rule(50)
     text(40,67,heading,22,INK,True,serif=True)
     text(40,110,intro,10.9)
@@ -248,9 +248,9 @@ def sites(pdf):
     note(519,"Each bar averages the exact-count percentages of the simulated movies in its group. Results describe\n"
              "these simulations only. No real 18-site movie has per-position ground truth.")
     crop("sites",270,560)
-    title(580,"Why we reviewed the fallback")
-    text(40,609,"The original rule required perfect validation and assigned six sites to every test\n"
-                "movie. The reviewed rule considers the direction of the errors. It accepts the\n"
+    title(580,"Why we use the classifier on test movies")
+    text(40,609,"Our first rule required perfect validation and would have assigned six sites to every\n"
+                "test movie. The final rule considers the direction of the errors. It accepts the\n"
                 "classifier when it beats an all-six rule, avoids false 18-site calls on known movies\n"
                 "and passes the simulation and convergence checks.")
     note(697,"This rule was chosen after seeing validation results. With only 26 known six-site comparisons, zero\n"
@@ -322,11 +322,11 @@ def delivery(pdf):
     text(40,544,"In 137 movies we use the same estimated digestion fraction of 55.0%. For each\n"
                 "movie the total loss rate stays specific to that movie. This assumption can miss\n"
                 "cases where the true digestion rate is zero.")
-    title(621,"Overnight baseline · site review in progress")
+    title(621,"What the submission contains")
     text(40,648,f"Main set   ·   75 movies, 65 with six sites and 10 with 18 sites.\n"
                 f"Test set    ·   75 movies, {int(t.six_sites)} assigned six sites and {int(t.eighteen_sites)} assigned 18 sites.\n"
                 f"Total          ·   {d.positions.sum():,} positions, 150 count files and two parameter tables.")
-    note(714,"All 152 files passed the structural checks. The test assignments shown here predate the site review.")
+    note(714,"All 152 files passed the structural checks. The answers for these movies are hidden.")
     finish(pdf)
 
 

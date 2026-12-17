@@ -72,7 +72,7 @@ def predict(cat, work, policy):
     # Rebuild the original six-site fits and the auxiliary, independently labeled rate fits.
     for script, args in [
         ("evaluate", []), ("fit_kinetics", []),
-        ("fit_main", []), ("depletion", []), ("profiles", []),
+        ("fit_six_site", []), ("depletion", []), ("profiles", []),
         ("profile_ranges", []), ("submission", ["landings"]),
         ("site_checks", []), ("site_selection", ["data"]),
     ]:

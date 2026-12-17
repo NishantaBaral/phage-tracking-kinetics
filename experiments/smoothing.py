@@ -1,5 +1,5 @@
 """Evaluate temporal Gaussian smoothing of baseline predictions or input coordinates."""
-from phase0_baseline import PROJECT, DATA, SHOW_MOVIE, SHOW_TRACK, held_out_predictions
+from step_size import PROJECT, DATA, SHOW_MOVIE, SHOW_TRACK, held_out_predictions
 import argparse
 import numpy as np
 import pandas as pd

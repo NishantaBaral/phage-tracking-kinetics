@@ -1,6 +1,6 @@
 """Fit main-set movies with up to 6 bonds and save their bond counts and rates.
 
-    python fit_main.py
+    python fit_six_site.py
 
 Safe to stop and restart: a movie already in phase1_main_fits.csv with a saved count file is skipped.
 Settings are the ones tested on labeled movies: camera error measured where it matters (C05, C10),

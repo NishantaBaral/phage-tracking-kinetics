@@ -2,7 +2,7 @@
 
 Knight et al. 2010, Biophys J 99:2879: D = D_lipid / N for N = 1 to 3 bound lipids, no offset.
 
-    python phase1_calibration.py
+    python mobility_law.py
 
 Each law gives the diffusivity with k bonds relative to one bond. D1, kon and kloss are then
 fitted to each movie's positions as usual. Counts are scored on the labeled movies, with
@@ -12,7 +12,7 @@ it is known.
 import hmm
 from paths import PROJECT, PUBLIC
 from hmm import Tracks, fit_labeled, fit_unlabeled, posterior
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd

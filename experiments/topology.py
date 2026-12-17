@@ -1,6 +1,6 @@
 """Does zero-dimensional persistent homology add anything to the HMM? Real labeled movies only.
 
-    python phase1_topology.py
+    python topology.py
 
 1. Path shape: H0 of the points in a window. Deaths are the minimum-spanning-tree edges.
 2. Timeline: drop rises and falls of the HMM's expected count with persistence below a threshold.
@@ -11,7 +11,7 @@ from paths import PROJECT
 from hmm import Tracks, fit_labeled, posterior, MULTIPLIER_GRID
 from metrics import contiguous_blocks
 from compare import find_events, rotated, score_events
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import numpy as np

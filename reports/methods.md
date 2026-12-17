@@ -8,7 +8,7 @@
 
 Several bonds slow a particle moving on a membrane. The difficulty in reading the bond count from motion is that a slow step can also arise by chance, or because the particle itself moves slowly. We used a continuous-time hidden Markov model (HMM) with a separate mobility multiplier for each track. Across 1,109,999 observations in three labeled six-site movies, the model recovered **56.1% of counts exactly** and **96.9% within one bond**. A version with a common mobility scale recovered 49.1% exactly. In a separate comparison of the number of available sites, the likelihood-based decision was correct for 35 of 36 known movies. On three additional movies with known kinetics, the mean absolute percentage error was 5.6% for total bond loss and 47.5% for release alone. Both release and digestion remove a bond, so their individual rates are difficult to recover from motion.
 
-The overnight baseline contains predictions for every requested position. This draft describes that baseline while a second computation reviews test-movie site assignments. The organizers hold the challenge answers.
+The submission contains predictions for every requested position. Of the 75 test movies, 63 were assigned six sites and 12 were assigned 18. The organizers hold the challenge answers.
 
 ## 1. Data and evaluation
 
@@ -93,7 +93,9 @@ Choosing six everywhere would classify 26 of these 36 movies correctly. The like
 
 A separate simulation check comprised two six-site and four 18-site movies. All six site classifications were correct. On the four 18-site simulations the mean movie-level exact count accuracy rose from 6.2% with the six-site decoder to 29.5% with the 18-site decoder. Conversely, applying the 18-site decoder to the two six-site simulations reduced accuracy from 49.0% to 13.7%. The loss in either direction can be large. No real 18-site movie has count labels.
 
-**Decision history.** The initial policy required perfect site validation. One false six-site decision caused every test movie to use six sites. The reviewed policy requires perfect simulated classifications, convergence on both fits for every validation movie, no false 18-site classifications on known movies and better classification accuracy than always choosing six. If either fit fails to converge on a test movie, that movie uses six. This policy was chosen after looking at the validation results. Zero false positives among 26 movies does not guarantee zero false positives on new movies.
+**Decision history.** The initial policy required perfect site validation. One false six-site decision meant every test movie would use six sites. The final policy requires perfect simulated classifications, convergence on both fits for every validation movie, no false 18-site classifications on known movies and better classification accuracy than always choosing six. If either fit fails to converge on a test movie, that movie uses six. This policy was chosen after looking at the validation results. Zero false positives among 26 movies does not guarantee zero false positives on new movies.
+
+**Test movies.** Both fits converged on all 75. The comparison favored six sites in 63 and 18 sites in 12. Nine of the 12 had log likelihood gaps between 30 and 386. The other three were close calls, with gaps of 1.7, 8.5 and 8.7. For those three, the counts under the two site models agree at 89%, 82% and 67% of positions, so an error there would cost less than in a clear 18-site movie. The true site counts are hidden.
 
 [Validation table](../results/site_validation.csv) · [Simulation summary](../results/site_simulations.csv) · [Policy implementation](../run_pipeline.py)
 
@@ -134,6 +136,6 @@ For 13 movies, we used a movie-specific share. For the other 137, we assigned ab
 
 Among the main-set conditions, mean confidence was 71.2% at five frames per second in C10 and 40.5% at one frame every five seconds in C11. The high confidence of 82.5% in C15 accompanied a low mean estimated count of 1.48. Differences between conditions also reflect particle properties and experimental settings. These are descriptive comparisons without ground-truth scores.
 
-The overnight baseline has 75 main-set and 75 test movies. Ten main-set movies were fitted with 18 sites. All 75 baseline test movies used six sites. Its archive contains two parameter tables and 150 bond files with 56,212,606 positions. Each source track and frame appears once. The checks verify integer counts, allowed ranges, finite estimates and the organizer’s movie IDs and column order. No hidden score has been observed.
+The submission has 75 main-set and 75 test movies. Ten main-set movies and 12 test movies were fitted with 18 sites. The archive contains two parameter tables and 150 bond files with 56,212,606 positions. Each source track and frame appears once. The checks verify integer counts, allowed ranges, finite estimates and the organizer’s movie IDs and column order. No hidden score has been observed.
 
 [Condition table](../results/conditions.csv) · [File checks](../src/quality.py) · [Reproduction guide](../REPRODUCE.md)

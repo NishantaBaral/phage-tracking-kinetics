@@ -1,7 +1,7 @@
 """Time coarse-graining: follow the bond count once per block, but keep every squared step.
 
-    python phase1_blocks.py labeled    real movies with known counts
-    python phase1_blocks.py C10        compare with the every-frame fits
+    python coarse_graining.py labeled    real movies with known counts
+    python coarse_graining.py C10        compare with the every-frame fits
 
 The hidden count is tracked only at the first observation of each block (and the last of each
 track). All steps in between are scored together, so no position is thrown away. With one
@@ -11,7 +11,7 @@ from blocks import BlockTracks
 from observations import camera_error
 from paths import PROJECT, PUBLIC
 from hmm import Tracks, fit_labeled, fit_unlabeled, log_likelihood, posterior
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import sys

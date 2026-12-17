@@ -4,7 +4,7 @@
     python fit_movies.py data18      # the 10 movies of C01 and C03
     python fit_movies.py test        # the 75 test movies
 
-Settings follow fit_main.py: camera error measured in each movie, the slowing per bond and the
+Settings follow fit_six_site.py: camera error measured in each movie, the slowing per bond and the
 particle-to-particle spread from the labeled movies, and D1, kon and kloss fitted to each movie's
 positions. Two things are new:
 

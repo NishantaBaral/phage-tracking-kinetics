@@ -1,5 +1,5 @@
 """Compare the shape of within-count MSD curves on three held-out movies."""
-from phase0_baseline import DATA, PROJECT
+from step_size import DATA, PROJECT
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd

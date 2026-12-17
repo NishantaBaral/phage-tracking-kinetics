@@ -1,7 +1,7 @@
 """KL + Wasserstein sequence decoding conditioned on an observed run lasting to its last frame."""
-from phase0_kl_mixture import PROJECT, SHOW_MOVIE, SHOW_TRACK, load_examples
-from phase0_distances import choose, distance_scores, relative_cost
-from phase0_smoothing import TOLERANCE_SECONDS, contiguous_blocks, plot_example, score
+from kl_mixture import PROJECT, SHOW_MOVIE, SHOW_TRACK, load_examples
+from distances import choose, distance_scores, relative_cost
+from smoothing import TOLERANCE_SECONDS, contiguous_blocks, plot_example, score
 import numpy as np
 import pandas as pd
 

@@ -1,7 +1,7 @@
 """Bayes error with the HMM: how low can the count error go, and does deciding by it help?
 
 Real labeled movies only, each scored with nothing learned from its own labels:
-    python phase2_bayes_error.py
+    python bayes_error.py
 
 1. Bayes error. The HMM's own value is 1 - mean(largest posterior). A second estimate does not
    trust the HMM's probabilities: nearest neighbours among positions of OTHER tracks of the same
@@ -12,7 +12,7 @@ Real labeled movies only, each scored with nothing learned from its own labels:
 """
 from paths import PROJECT
 from hmm import Tracks, fit_labeled, fit_unlabeled, posterior, step_tables, step_weights
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd

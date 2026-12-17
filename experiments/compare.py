@@ -7,9 +7,9 @@ import pandas as pd
 from hmm import Tracks, fit_labeled, fit_unlabeled, posterior
 from paths import PROJECT
 from metrics import TOLERANCE_SECONDS, contiguous_blocks, matched_events, score
-from phase0_kl_mixture import load_examples
-from phase0_distances import choose, distance_scores, relative_cost
-from phase0_doob import decode, estimate_chain
+from kl_mixture import load_examples
+from distances import choose, distance_scores, relative_cost
+from doob import decode, estimate_chain
 
 THRESHOLDS = (0.5, 0.35, 0.2)
 
@@ -43,7 +43,7 @@ def find_events(change, frame, window, threshold):
 
 
 def score_events(actual, events, blocks, tolerance):
-    """Same matching rule as phase0_smoothing.score, for events given directly."""
+    """Same matching rule as smoothing.score, for events given directly."""
     truth_total = hits = 0
     for direction in [-1, 1]:
         rows = np.sort(events.row[events.direction == direction].to_numpy())

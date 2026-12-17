@@ -1,8 +1,8 @@
 """Compare step-length distributions within a track, then classify KL scores with mixtures."""
-from phase0_baseline import DATA, PROJECT, SHOW_MOVIE, SHOW_TRACK, WINDOW, local_mobility, predict
+from step_size import DATA, PROJECT, SHOW_MOVIE, SHOW_TRACK, WINDOW, local_mobility, predict
 import numpy as np
 import pandas as pd
-from phase0_smoothing import TOLERANCE_SECONDS, contiguous_blocks, plot_example, score
+from smoothing import TOLERANCE_SECONDS, contiguous_blocks, plot_example, score
 
 BINS = 8
 PSEUDOCOUNT = 0.5

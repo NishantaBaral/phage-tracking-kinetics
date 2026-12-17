@@ -1,6 +1,6 @@
 """Switching Kalman smoother: hidden true position and hidden bond count, seen through camera error.
 
-    python phase1_kalman.py
+    python kalman.py
 
 For every possible count the filter keeps a Gaussian belief about the true position. Each step
 considers all 36 pairs of counts, then merges them back to one Gaussian per count (the usual
@@ -13,7 +13,7 @@ in the challenge. They show whether the method pays off when camera error is lar
 from observations import camera_error
 from paths import PROJECT
 from hmm import NOISE_UM, Tracks, fit_labeled, fit_unlabeled, posterior, step_tables
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import numpy as np

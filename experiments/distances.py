@@ -1,6 +1,6 @@
 """Leave one movie out and compare distances on identical eight-bin step histograms."""
-from phase0_kl_mixture import BINS, PROJECT, load_examples, reference_distributions, window_histograms
-from phase0_smoothing import TOLERANCE_SECONDS, contiguous_blocks, score
+from kl_mixture import BINS, PROJECT, load_examples, reference_distributions, window_histograms
+from smoothing import TOLERANCE_SECONDS, contiguous_blocks, score
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd

@@ -1,4 +1,4 @@
-"""Held-out movie evaluation. Run with python phase0_baseline.py."""
+"""Held-out movie evaluation. Run with python step_size.py."""
 from paths import PROJECT, PUBLIC
 import matplotlib
 matplotlib.use("Agg")

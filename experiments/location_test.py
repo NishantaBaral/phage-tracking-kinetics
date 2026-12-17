@@ -1,6 +1,6 @@
 """Are some areas of the membrane slower? Real labeled movies only.
 
-    python phase1_location_test.py
+    python location_test.py
 
 Each squared step is divided by the mean for its true count and by its particle's own mean.
 If place matters, what is left over agrees between different particles in the same square.
@@ -9,7 +9,7 @@ Null: shift each particle's leftovers along its own path, which breaks the link 
 Control: the same test after planting a known 10% pattern in the real steps.
 """
 from paths import PROJECT
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 import numpy as np
 import pandas as pd
 

@@ -21,19 +21,27 @@ The count results cover 1,109,999 positions from three labeled movies. Allowing 
 
 On three separate kinetic examples, mean absolute percentage error was 1.2% for diffusion, 18.6% for adjusted formation and 47.5% for release. Digestion averaged 22.6% error on the two positive cases. The zero case received an estimate of 0.00207 s⁻¹. [Why is separating the loss rates difficult?](reports/methods.md#5-estimating-the-four-movie-parameters)
 
-**Release status · 17 December 2026**  The overnight baseline covers all 150 movies and 56,212,606 positions. The report and condition table describe that run. We are reviewing site assignments for the 75 test movies. No hidden score is available.
+**Final results · 17 December 2026**  The submission covers all 150 movies and 56,212,606 positions. Of the 75 test movies, 63 were fitted with six binding sites and 12 with 18. The organizers hold the answers, so we have no score on these movies.
 
 ## Where to look
 
-| Location | What you’ll find |
-|---|---|
-| [`src/`](src/) | The selected HMM, rate estimation, validation and packaging |
-| [`dataset/`](dataset/) | Required input files, units, splits and instructions for placing the organizer’s data locally |
-| [`results/`](results/) | Aggregate scores, error breakdowns and condition summaries |
-| [`figures/`](figures/) | Figure gallery and an offline [interactive demo](figures/demo.html) with 22 simulated tracks |
-| [`reports/`](reports/) · [`notebooks/`](notebooks/) | The paper, illustrated PDF and executed analysis notebook |
-| [`REPRODUCE.md`](REPRODUCE.md) · [`tests/`](tests/) | Setup, commands, expected outputs and tests using generated data |
-| [`experiments/`](experiments/) | Earlier comparisons and approaches we set aside, including Doob decoding, the Brownian bridge and neural corrections |
+**To understand the method,** read the [illustrated report](reports/tracking.pdf), then [`src/hmm.py`](src/hmm.py). **To run it,** follow [`REPRODUCE.md`](REPRODUCE.md).
+
+```text
+phage-tracking-kinetics/
+├── run_pipeline.py   one entry point for the whole workflow
+├── src/              the method we use; start with hmm.py
+├── experiments/      what we tried and set aside, with scores
+├── dataset/          file formats and where to put the organizer's data
+├── results/          final tables: accuracy, rate errors, conditions
+├── figures/          plots and an offline interactive demo
+├── reports/          full methods and the illustrated PDF
+├── notebooks/        a walkthrough of the results
+├── tests/            checks that run on generated data
+└── REPRODUCE.md      setup, commands and expected outputs
+```
+
+Each of [`src/`](src/), [`experiments/`](experiments/), [`dataset/`](dataset/) and [`figures/`](figures/) has its own short guide.
 
 ## Try it without the dataset
 

@@ -1,6 +1,6 @@
 """How well would the HMM do on C05 (high noise) and C11 (5 s frames)? Real labeled movies only.
 
-    python phase1_harder_conditions.py
+    python noise_and_sampling.py
 
 C05: add camera error to the labeled movies, matching levels measured in the real C05 movies
 (0.040 to 0.076 um, 0.057 typical). C11: keep every fifth frame. True counts give real scores.
@@ -11,7 +11,7 @@ import hmm
 from observations import camera_error
 from paths import PROJECT
 from hmm import NOISE_UM, Tracks, diffusivity, fit_labeled, fit_unlabeled, posterior
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import lru_cache

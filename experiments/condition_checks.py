@@ -1,6 +1,6 @@
 """Fit every main-set movie of one condition from its real positions, with checks that need no labels.
 
-    python phase1_condition.py C10
+    python condition_checks.py C10
 
 Camera error is measured in each movie. The slowing per bond, particle spread and starting
 counts come from the three labeled movies. D1, kon and koff + kdig are fitted to each movie.
@@ -8,7 +8,7 @@ Checks: separate halves of the tracks, and the same movie thinned to one-second 
 """
 from paths import PROJECT, PUBLIC
 from hmm import Tracks, fit_labeled, fit_unlabeled, posterior
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import sys

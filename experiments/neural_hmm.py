@@ -1,7 +1,7 @@
 """Neural HMM: a small transformer on top of the physics-based HMM.
 
-    python phase2_neural_hmm.py check     verify the pieces
-    python phase2_neural_hmm.py           train and score, three folds
+    python neural_hmm.py check     verify the pieces
+    python neural_hmm.py           train and score, three folds
 
 The HMM keeps its Brownian steps, bond kinetics and per-particle speed. The transformer reads a
 stretch of track and adds a correction to the evidence for each count at each position. The
@@ -20,7 +20,7 @@ point and stopped before recovering, so the settings here are gentler.
 import hmm
 from paths import PROJECT
 from hmm import MULTIPLIER_GRID, Tracks, fit_labeled, fit_unlabeled, posterior
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import sys

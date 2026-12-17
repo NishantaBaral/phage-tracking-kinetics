@@ -44,7 +44,7 @@ This runs evaluation, calibration, depletion profiling, the site comparison, ful
 
 The main set uses site counts from the catalog. The reviewed policy compares the site models on the same track sample in each test movie if validation passes. If either fit fails to converge for a test movie, its fallback is six. [The report](reports/methods.md#4-deciding-between-six-and-18-available-sites) explains the validation rule and its limitations.
 
-For the overnight baseline, use `--policy overnight --work work/overnight` instead. The original policy required perfect simulation and validation classifications with converged validation fits. Use a separate work directory for every dataset and policy. Restarts reuse completed site decisions and movie fits and rerun preparatory stages. Intermediate files keep their historical `phase1_` and `phase2_` names.
+`--policy reviewed` is the final submission. An earlier version, `--policy overnight --work work/overnight`, assigned six sites to every test movie because it required perfect simulation and validation classifications with converged validation fits. Use a separate work directory for every dataset and policy. Restarts reuse completed site decisions and movie fits and rerun preparatory stages. Intermediate files keep their historical `phase1_` and `phase2_` names.
 
 ## 4. Inspect and verify the outputs
 

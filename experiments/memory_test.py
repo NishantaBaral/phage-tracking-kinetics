@@ -1,13 +1,13 @@
 """Do steps remember earlier steps? Decides whether an autoregressive HMM could help.
 Real labeled movies only.
 
-    python phase1_memory_test.py
+    python memory_test.py
 
 Steps are scaled by the known count and by each particle's own speed, so a memoryless
 Brownian particle leaves independent values with variance one.
 """
 from paths import PROJECT
-from phase0_kl_mixture import load_examples
+from kl_mixture import load_examples
 import numpy as np
 import pandas as pd
 
